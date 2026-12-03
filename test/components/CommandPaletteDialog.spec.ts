@@ -2,6 +2,9 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { defineComponent, h, useTemplateRef } from 'vue'
 import CommandPaletteDialog from '~/components/layout/CommandPaletteDialog.vue'
 import type { SearchGroup } from '~/composables/useGlobalSearch'
+import { listenBeforeRouter } from '~/utils/dialogHistory'
+
+listenBeforeRouter()
 
 const search = vi.fn<(query: string) => Promise<SearchGroup[]>>()
 let gymName: string | null = 'Boulderhaus'
@@ -71,6 +74,15 @@ const typeQuery = async (
 enableAutoUnmount(afterEach)
 
 describe('LayoutCommandPaletteDialog', () => {
+    it('closes on the back gesture instead of leaving the page', () => {
+        const wrapper = mountDialog()
+        expect(history.state.dialogShell).toBeTypeOf('number')
+
+        window.dispatchEvent(new PopStateEvent('popstate', { state: null }))
+
+        expect(wrapper.emitted('update:open')).toEqual([[false]])
+    })
+
     it('names the gym it searches', () => {
         expect(palette(mountDialog()).props('placeholder')).toBe(
             'nav.commandPalettePlaceholder:{"gym":"Boulderhaus"}',
