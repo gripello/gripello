@@ -14,6 +14,7 @@ import {
     userAlert,
     joinableGyms,
     membershipChips,
+    platformUsersView,
     rolesOfGym,
     userKeptThroughReload,
     userSecurityState,
@@ -343,5 +344,21 @@ describe('mergeActivity', () => {
             'c',
             'a',
         ])
+    })
+})
+
+describe('platformUsersView', () => {
+    it('keeps the list and inspector mounted while a reload empties the list', () => {
+        expect(platformUsersView(0, true, true)).toBe('list')
+    })
+
+    it('shows loading or empty without a kept selection', () => {
+        expect(platformUsersView(0, true, false)).toBe('loading')
+        expect(platformUsersView(0, false, false)).toBe('empty')
+        expect(platformUsersView(3, true, false)).toBe('list')
+    })
+
+    it('shows the empty state once a reload finds nobody', () => {
+        expect(platformUsersView(0, false, true)).toBe('empty')
     })
 })

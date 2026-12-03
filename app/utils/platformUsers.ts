@@ -204,6 +204,15 @@ export function userKeptThroughReload(
     )
 }
 
+export function platformUsersView(
+    count: number,
+    loading: boolean,
+    keptSelection: boolean,
+): 'loading' | 'empty' | 'list' {
+    if (count || (loading && keptSelection)) return 'list'
+    return loading ? 'loading' : 'empty'
+}
+
 export function isPermanentlySuspended(
     user: Pick<UserRecord, 'suspended_until'>,
 ) {
