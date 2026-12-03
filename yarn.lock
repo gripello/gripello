@@ -1278,12 +1278,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@iconify-json/lucide@npm:^1.2.156":
-  version: 1.2.156
-  resolution: "@iconify-json/lucide@npm:1.2.156"
+"@iconify-json/lucide@npm:^1.2.162":
+  version: 1.2.162
+  resolution: "@iconify-json/lucide@npm:1.2.162"
   dependencies:
     "@iconify/types": "npm:*"
-  checksum: 10c0/889dca8fd9b0317730cf268e169af2f63a059ab6de7283bd921a4d4b7d94d9e6eb598379f6037aa09b175a6804aaafbaa684a6a5535ed94164f2f30db4195770
+  checksum: 10c0/6dc98cfb11d5ca2fc59533bddb12c99d3842e3b80b8f7bbe1a589810379caabecc11731c369e421479e99e424cf45cf955fdf6a1dd8d632e358dad306e9efb46
   languageName: node
   linkType: hard
 
@@ -8380,7 +8380,7 @@ __metadata:
     "@capacitor/share": "npm:8.0.3"
     "@capacitor/splash-screen": "npm:8.0.2"
     "@cj-tech-master/excelts": "npm:10.2.0"
-    "@iconify-json/lucide": "npm:^1.2.156"
+    "@iconify-json/lucide": "npm:^1.2.162"
     "@iconify-json/simple-icons": "npm:^1.2.103"
     "@nuxt/ui": "npm:^4.13.0"
     "@nuxtjs/i18n": "npm:10.6.0"
