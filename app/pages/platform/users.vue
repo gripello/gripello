@@ -80,10 +80,10 @@
             </template>
         </LayoutEmptyState>
 
-        <LayoutLoadingState v-else-if="loading && !users.length" />
+        <LayoutLoadingState v-else-if="view === 'loading'" />
 
         <LayoutEmptyState
-            v-else-if="!users.length"
+            v-else-if="view === 'empty'"
             icon="i-lucide-user-x"
             :title="t('users.noUsers')"
         />
@@ -95,6 +95,7 @@
                     :columns="columns"
                     :get-row-id="(row: UserRow) => row.id"
                     :meta="tableMeta"
+                    :loading="loading"
                     :ui="{ td: compact ? 'py-1.5' : 'py-3' }"
                     data-testid="platform-user-table"
                     @select="(_event, row) => select(row.original.id)"
@@ -284,6 +285,7 @@ import {
     nextPlatformUserSort,
     platformUserFilterFrom,
     platformUserSortFrom,
+    platformUsersView,
     sortOrderOf,
     userKeptThroughReload,
     type PlatformUser,
@@ -558,6 +560,9 @@ const tableMeta = {
 
 const selectedUser = computed<PlatformUser | null>((previous) =>
     userKeptThroughReload(users.value, selectedId.value, previous),
+)
+const view = computed(() =>
+    platformUsersView(users.value.length, loading.value, !!selectedUser.value),
 )
 const sheetOpen = ref(false)
 
