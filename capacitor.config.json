@@ -14,7 +14,10 @@
         "limitsNavigationsToAppBoundDomains": true
     },
     "plugins": {
-        "SystemBars": { "initialViewportFitValueHint": "cover" },
+        "SystemBars": {
+            "initialViewportFitValueHint": "cover",
+            "insetsHandling": "css"
+        },
         "SplashScreen": { "launchShowDuration": 3000 }
     }
 }

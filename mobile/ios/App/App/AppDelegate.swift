@@ -3,10 +3,7 @@ import FirebaseCore
 import FirebaseMessaging
 import UIKit
 
-@UIApplicationMain
-class AppDelegate: UIResponder, UIApplicationDelegate {
-
-    var window: UIWindow?
+class AppDelegate: NSObject, UIApplicationDelegate {
 
     // GoogleService-Info.plist stays out of git; a build without it has no native push (pushDevice.ts asks the server first).
     private let firebase = Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil
@@ -14,15 +11,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         if firebase { FirebaseApp.configure() }
         return true
-    }
-
-    func application(_ application: UIApplication,
-                     configurationForConnecting connectingSceneSession: UISceneSession,
-                     options: UIScene.ConnectionOptions) -> UISceneConfiguration {
-        let config = UISceneConfiguration(name: "Default Configuration",
-                                          sessionRole: connectingSceneSession.role)
-        config.delegateClass = SceneDelegate.self
-        return config
     }
 
     // The backend sends through FCM on both platforms, so the push plugin hands out the FCM token instead of the APNs one.
@@ -46,5 +34,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     private func failRegistration(_ error: Error) {
         NotificationCenter.default.post(name: .capacitorDidFailToRegisterForRemoteNotifications, object: error)
+    }
+
+    func application(
+        _ application: UIApplication,
+        supportedInterfaceOrientationsFor window: UIWindow?
+    ) -> UIInterfaceOrientationMask {
+        ApplicationDelegateProxy.shared.application(application, supportedInterfaceOrientationsFor: window)
     }
 }
