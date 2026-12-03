@@ -73,6 +73,7 @@ import {
     type SearchResult,
 } from '~/composables/useGlobalSearch'
 import { paletteGroups } from '~/utils/commandPalette'
+import { pushDialogEntry } from '~/utils/dialogHistory'
 import { routeDotColor } from '~/utils/color'
 
 const props = defineProps<{
@@ -83,6 +84,21 @@ const { t } = useI18n()
 const { search } = useGlobalSearch()
 const { gym } = useGym()
 const open = defineModel<boolean>('open', { required: true })
+
+let releaseHistoryEntry: (() => void) | undefined
+watch(
+    open,
+    (isOpen) => {
+        if (isOpen && import.meta.client)
+            releaseHistoryEntry ??= pushDialogEntry(() => (open.value = false))
+        else if (!isOpen) {
+            releaseHistoryEntry?.()
+            releaseHistoryEntry = undefined
+        }
+    },
+    { immediate: true },
+)
+onBeforeUnmount(() => releaseHistoryEntry?.())
 const query = ref('')
 const searching = ref(false)
 const remoteGroups = ref<SearchGroup[]>([])

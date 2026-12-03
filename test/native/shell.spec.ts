@@ -84,6 +84,20 @@ describe('native layout', () => {
             readFileSync('mobile/ios/App/App/MainViewController.swift', 'utf8'),
         ).toContain(':root { --app-window-controls: ')
     })
+
+    it('lets the page draw under the Android status bar', () => {
+        expect(config.plugins.SystemBars.insetsHandling).toBe('css')
+    })
+
+    it('hosts the iOS app in MainViewController', () => {
+        expect(
+            readFileSync('mobile/ios/App/App/CapacitorView.swift', 'utf8'),
+        ).toContain('MainViewController()')
+        // The SwiftUI App owns the scene; a UIKit scene delegate config would replace it.
+        expect(
+            readFileSync('mobile/ios/App/App/AppDelegate.swift', 'utf8'),
+        ).not.toContain('configurationForConnecting')
+    })
 })
 
 describe('native offline page', () => {
