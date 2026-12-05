@@ -48,7 +48,7 @@
         "@capacitor/share": "9.0.2",
         "@capacitor/splash-screen": "9.0.2",
         "@cj-tech-master/excelts": "10.2.0",
-        "@iconify-json/lucide": "^1.2.156",
+        "@iconify-json/lucide": "^1.2.162",
         "@iconify-json/simple-icons": "^1.2.103",
         "@nuxt/ui": "^4.13.0",
         "@nuxtjs/i18n": "10.6.0",
