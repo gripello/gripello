@@ -14,3 +14,10 @@ it('resolves vue-i18n and @intlify/* 11.x to a single version', () => {
     )
     expect([...versions]).toHaveLength(1)
 })
+
+it('bumps vue-i18n and @intlify/* in one dependabot group', () => {
+    const config = readFileSync('.github/dependabot.yml', 'utf8')
+    const group = config.indexOf('patterns: ["vue-i18n", "@intlify/*"]')
+    expect(group).toBeGreaterThan(-1)
+    expect(group).toBeLessThan(config.indexOf('npm-minor:'))
+})

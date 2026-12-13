@@ -18,6 +18,9 @@ updates:
       nuxt:
         patterns: ["nuxt", "@nuxt/*", "@nuxtjs/*", "vue", "@vue/*", "@vueuse/*", "vite", "@vitejs/*", "h3", "tailwindcss"]
         update-types: ["minor", "patch"]
+      # vue-i18n pins its @intlify/* dependencies; mixed 11.x versions break the build.
+      i18n:
+        patterns: ["vue-i18n", "@intlify/*"]
       test:
         patterns: ["vitest", "@vitest/*", "happy-dom"]
         update-types: ["minor", "patch"]
