@@ -43,6 +43,8 @@ const member = (id: string, user: string, role: string) => ({
 const notifyError = vi.fn()
 const notifySuccess = vi.fn()
 const refreshInvites = vi.fn(async () => {})
+const refreshRoles = vi.fn()
+const useRolesSpy = vi.fn(() => ({ data: ref(ROLES), refresh: refreshRoles }))
 
 beforeEach(() => {
     notifyError.mockReset()
@@ -73,10 +75,9 @@ beforeEach(() => {
     vi.stubGlobal('useDisplay', () => ({ mdAndUp: ref(false) }))
     vi.stubGlobal('useRoute', () => ({ query: {} }))
     vi.stubGlobal('useAuthStore', () => ({ record: { id: 'me' } }))
-    vi.stubGlobal('useRoles', () => ({
-        data: ref(ROLES),
-        refresh: vi.fn(),
-    }))
+    refreshRoles.mockReset()
+    useRolesSpy.mockClear()
+    vi.stubGlobal('useRoles', useRolesSpy)
     vi.stubGlobal('usePermissions', () => ({
         memberships: ref([{ gym: { id: 'g1' }, role: ROLES[1] }]),
         isPlatformAdmin: ref(false),
@@ -218,6 +219,16 @@ describe('MembersCard', () => {
             'manager',
         )
         expect(listMembers).toHaveBeenCalledTimes(2)
+    })
+
+    it('fills the invite role picker from the one role list it loaded', async () => {
+        const { wrapper } = await mountCard()
+        const { field } = await openInvite(wrapper)
+        expect(field('member-invite-role').findAll('option')).not.toHaveLength(
+            0,
+        )
+        expect(useRolesSpy).toHaveBeenCalledOnce()
+        expect(refreshRoles).not.toHaveBeenCalled()
     })
 
     it('invites with a grantable role and refreshes the pending invites', async () => {

@@ -29,9 +29,9 @@ const formStub = {
     template: '<form><slot /></form>',
 }
 
-function mountForm() {
+function mountForm(record: GymRecord = gym) {
     return mount(GymSettingsForm, {
-        props: { gym, editSlug: true },
+        props: { gym: record, editSlug: true },
         global: {
             mocks: { $t: (key: string) => key },
             stubs: {
@@ -46,7 +46,11 @@ function mountForm() {
                     props: ['assets'],
                     template: '<div />',
                 },
-                AdminSettingsOrganizationSection: true,
+                AdminSettingsOrganizationSection: {
+                    name: 'AdminSettingsOrganizationSection',
+                    props: ['form'],
+                    template: '<div />',
+                },
                 LayoutPanel: true,
             },
         },
@@ -135,5 +139,36 @@ describe('GymSettingsForm', () => {
         ])
         expect(selectSection).toHaveBeenCalledWith('organization')
         expect(notifyError).not.toHaveBeenCalled()
+    })
+
+    it('saves only the edited field of a fully configured gym', async () => {
+        vi.mocked(updateGym).mockImplementation(
+            async (_id, body) =>
+                ({
+                    ...gym,
+                    ...body,
+                }) as GymRecord,
+        )
+        const form = mountForm({
+            ...gym,
+            short_name: 'H',
+            language: 'de',
+            previous_slugs: ['old-hall'],
+            opening_hours: { mon: [['07:00', '23:00']] },
+            amenities: ['toilets'],
+            contacts: [{ kind: 'privacy', email: 'dpo@hall.test' }],
+            boulder_bands: [{ name: 'Gelb', color: '#ffcc00', to: 6 }],
+            tv_settings: null,
+        } as unknown as GymRecord)
+        const section = form.findComponent({
+            name: 'AdminSettingsOrganizationSection',
+        })
+        ;(section.props('form') as { name: string }).name = 'Hall North'
+        await flushPromises()
+
+        form.findComponent({ name: 'UForm' }).vm.$emit('submit')
+        await flushPromises()
+
+        expect(updateGym).toHaveBeenCalledWith('g1', { name: 'Hall North' }, {})
     })
 })

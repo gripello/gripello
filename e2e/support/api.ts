@@ -147,8 +147,6 @@ export async function deleteGym(api: Api, gym: string) {
     await confirmPassword(api)
     return api.delete(`/gyms/${gym}`)
 }
-export const deleteMe = (api: Api, password: string) =>
-    api.request('/me', { method: 'DELETE', body: { password } })
 export const setGymFeatures = (
     api: Api,
     gymId: string,
@@ -496,9 +494,6 @@ export const createTick = (
         date: new Date().toISOString().slice(0, 10),
         ...input,
     })
-export const updateTick = (api: Api, id: string, patch: Body) =>
-    api.patch<TickRecord>(`/ticks/${id}`, patch)
-export const deleteTick = (api: Api, id: string) => api.delete(`/ticks/${id}`)
 export async function listOwnTicks(api: Api, query: Query = {}) {
     return (
         await api.get<Page<TickRecord>>('/me/ticks', { limit: 1000, ...query })
@@ -686,10 +681,6 @@ export async function addMembership(
         { user, role: roleId },
     )
 }
-export const changeMembershipRole = (api: Api, id: string, roleId: string) =>
-    api.post<{ id: string; role: string }>(`/memberships/${id}/role`, {
-        role: roleId,
-    })
 export const deleteMembership = (api: Api, id: string) =>
     api.delete(`/memberships/${id}`)
 export async function membershipOf(api: Api, userId: string, gymId?: string) {
@@ -702,14 +693,6 @@ export async function membershipOf(api: Api, userId: string, gymId?: string) {
         const member = items.find((item) => item.user.id === userId)
         if (member || items.length < 500) return member ?? null
     }
-}
-
-export async function inviteMember(
-    api: Api,
-    input: { email: string; role: string; firstname?: string; name?: string },
-    gymId?: string,
-) {
-    return api.post(`/gyms/${await memberGym(gymId)}/members`, input)
 }
 export async function listInvites(api: Api, gymId?: string) {
     return api.get<InviteRecord[]>(`/gyms/${await memberGym(gymId)}/invites`)

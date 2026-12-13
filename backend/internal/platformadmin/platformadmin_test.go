@@ -363,7 +363,7 @@ func TestSuspension(t *testing.T) {
 	}
 	f.assertActors(f.operator)
 	mails := testapp.Mails(f.app)
-	if len(mails) != 1 || mails[0].To[0] != "climber@example.com" || !strings.Contains(mails[0].Text, "spam") {
+	if len(mails) != 1 || mails[0].To[0] != "climber@example.com" || !strings.Contains(mails[0].Text, "spam") || !strings.Contains(mails[0].Text, "Permanently") {
 		t.Errorf("mails = %+v", mails)
 	}
 

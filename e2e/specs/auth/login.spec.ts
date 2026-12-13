@@ -10,19 +10,25 @@ const headingSettled = (page: Page) =>
     ).toHaveCount(0)
 
 test.describe('login', () => {
-    test('logs in with valid credentials and lands on the dashboard', async ({
-        page,
-    }) => {
-        await gotoSettled(page, '/auth/login')
-        await fillLogin(page, 'e2e-admin@gripello.test', 'E2ePassw0rd!')
-        await page.getByTestId('login-submit').click()
-        await page.waitForURL('**/manage/routes')
-        await expect(page.getByTestId('routes-create-open')).toBeVisible({
-            timeout: 15_000,
-        })
+    test(
+        'logs in with valid credentials and lands on the dashboard',
+        {
+            tag: '@smoke',
+        },
+        async ({ page }) => {
+            await gotoSettled(page, '/auth/login')
+            await fillLogin(page, 'e2e-admin@gripello.test', 'E2ePassw0rd!')
+            await page.getByTestId('login-submit').click()
+            await page.waitForURL('**/manage/routes')
+            await expect(page.getByTestId('routes-create-open')).toBeVisible({
+                timeout: 15_000,
+            })
 
-        await expect(page.getByTestId('global-snackbar').last()).toBeHidden()
-    })
+            await expect(
+                page.getByTestId('global-snackbar').last(),
+            ).toBeHidden()
+        },
+    )
 
     test('shows an error for invalid credentials', async ({ page }) => {
         await gotoSettled(page, '/auth/login')

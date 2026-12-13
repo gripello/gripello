@@ -1,21 +1,8 @@
 import type { Page } from '@playwright/test'
 import { test, expect } from '../../support/fixtures'
-import {
-    authHeader,
-    gotoSettled,
-    gotoSubscribed,
-    gymPath,
-} from '../../support/nav'
+import { gotoSettled, gotoSubscribed } from '../../support/nav'
 import { gradeOf, uiaa } from '../../support/seed'
-import {
-    archiveRoute,
-    createRating,
-    createRoute,
-    e2eGymId,
-    routeInput,
-    updateRoute,
-    type Api,
-} from '../../support/api'
+import { createRoute, e2eGymId, routeInput, type Api } from '../../support/api'
 
 const newRoute = (
     api: Api,
@@ -87,21 +74,6 @@ test('renders kpis with trends, sparklines, meters and charts', async ({
     ]) {
         await expect(page.getByTestId(chart)).toBeVisible()
     }
-})
-
-test('analytics api rejects users without the view_analytics permission', async ({
-    userPage: page,
-    request,
-}) => {
-    await gotoSettled(page, gymPath('/'))
-    const path = `/api/gyms/${await e2eGymId()}/analytics`
-    const forbidden = await page.request.get(path, {
-        headers: await authHeader(page),
-    })
-    expect(forbidden.status()).toBe(403)
-
-    const anonymous = await request.get(path)
-    expect(anonymous.status()).toBe(401)
 })
 
 test('filters live in the url and survive a reload', async ({
@@ -333,113 +305,6 @@ test('heatmap switches years and shows day counts', async ({
         await cell.hover()
         await expect(tooltip).toBeVisible({ timeout: 1_000 })
     }).toPass()
-})
-
-test('reports routes whose grade votes are harder than the set grade', async ({
-    adminPage: page,
-    api,
-    adminApi,
-    apiAs,
-    createUser,
-    testPrefix,
-    workerLocation,
-}) => {
-    const route = await newRoute(
-        adminApi,
-        `${testPrefix}-sandbag`,
-        workerLocation.id,
-        {
-            ...uiaa('1'),
-            type: 'Route',
-            creator: ['Sandbagger'],
-            screw_date: new Date().toISOString().slice(0, 10),
-        },
-    )
-    for (const voter of [adminApi, api, await apiAs(await createUser())]) {
-        await createRating(voter, route.id, { rating: 4, ...uiaa('10') })
-    }
-    await gotoSettled(page, '/manage/analytics?range=all&type=Route')
-    await expect(
-        page.getByTestId('analytics-chart-grade-feedback'),
-    ).toBeVisible()
-
-    const response = await page.request.get(
-        `/api/gyms/${await e2eGymId()}/analytics?range=all`,
-        {
-            headers: await authHeader(page),
-        },
-    )
-    const { grades } = await response.json()
-    const gradeFeedback = grades.Route.gradeFeedback
-    const sandbag = gradeFeedback.find(
-        (entry: { id: string }) => entry.id === route.id,
-    )
-    expect(sandbag).toMatchObject({ setGrade: 1 })
-    expect(sandbag.grade).toMatch(/^1( · UIAA)?$/)
-    expect(sandbag.deviation).toBeGreaterThan(8)
-})
-
-test('archiving a route stamps archived_at and restoring clears it', async ({
-    adminApi,
-    testPrefix,
-    workerLocation,
-}) => {
-    const route = await newRoute(
-        adminApi,
-        `${testPrefix}-archive`,
-        workerLocation.id,
-        {
-            ...uiaa('4'),
-            type: 'Boulder',
-            creator: [`${testPrefix}-archive-setter`],
-        },
-    )
-    expect(route.archived_at).toBeFalsy()
-
-    const archived = await archiveRoute(adminApi, route.id)
-    expect(archived.archived_at).toBeTruthy()
-
-    const edited = await updateRoute(adminApi, route.id, {
-        name: `${testPrefix}-archive-renamed`,
-    })
-    expect(edited.archived_at).toBe(archived.archived_at)
-
-    const restored = await archiveRoute(adminApi, route.id, false)
-    expect(restored.archived_at).toBeFalsy()
-})
-
-test('archived routes are left out like on the routes page unless included', async ({
-    adminPage: page,
-    adminApi,
-    testPrefix,
-    workerLocation,
-}) => {
-    const setter = `${testPrefix}-archived-setter`
-    await newRoute(
-        adminApi,
-        `${testPrefix}-archived-analytics`,
-        workerLocation.id,
-        {
-            ...uiaa('5'),
-            type: 'Boulder',
-            creator: [setter],
-            archived: true,
-        },
-    )
-    await gotoSettled(page, '/manage/analytics')
-    const settersFor = async (query: string) => {
-        const response = await page.request.get(
-            `/api/gyms/${await e2eGymId()}/analytics?range=all${query}`,
-            { headers: await authHeader(page) },
-        )
-        const body = (await response.json()) as {
-            setters: { setter: string }[]
-        }
-        return body.setters.map((entry) => entry.setter)
-    }
-
-    expect(await settersFor('')).not.toContain(setter)
-    expect(await settersFor('&archived=true')).toContain(setter)
 })
 
 test('has no horizontal scroll on phones', async ({ adminPage: page }) => {

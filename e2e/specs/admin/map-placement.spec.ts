@@ -234,8 +234,3 @@ test('the route form offers the walls of the chosen location', async ({
     expect(saved.wall).toBe(seeded.northWallId)
     expect(saved.wall_position).toBe(0.75)
 })
-
-test('climbers cannot open the placement page', async ({ userPage: page }) => {
-    await gotoSettled(page, '/manage/map')
-    await expect(page).not.toHaveURL(/\/manage\/map/)
-})

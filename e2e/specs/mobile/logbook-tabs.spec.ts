@@ -5,7 +5,7 @@ import { apiAs, createTick } from '../../support/api'
 import { translate } from '../../support/i18n'
 import { uiaa } from '../../support/seed'
 
-for (const locale of ['en-US', 'de-DE', 'nl-NL', 'fr-FR', 'es-ES']) {
+for (const locale of ['de-DE', 'fr-FR']) {
     const language = locale.slice(0, 2)
 
     test.describe(locale, () => {

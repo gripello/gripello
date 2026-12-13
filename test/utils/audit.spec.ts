@@ -1,4 +1,5 @@
 import { AUDIT_ACTIONS } from '#shared/utils/audit'
+import { readFileSync } from 'node:fs'
 import { describe, it, expect } from 'vitest'
 import en from '../../i18n/locales/en.json'
 import {
@@ -168,4 +169,15 @@ describe('AUDITED_COLLECTIONS', () => {
         const labels = en.audit.collection as Record<string, string>
         expect(AUDITED_COLLECTIONS.filter((name) => !labels[name])).toEqual([])
     })
+})
+
+describe('actor filters', () => {
+    it.each([AUDIT_ACTOR_GUESTS, AUDIT_ACTOR_PLATFORM])(
+        'the Go audit handler parses actor=%s',
+        (actor) => {
+            expect(
+                readFileSync('backend/internal/audit/handlers.go', 'utf8'),
+            ).toMatch(new RegExp(`case [^\\n]*"${actor}"`))
+        },
+    )
 })

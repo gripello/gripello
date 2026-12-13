@@ -6,6 +6,7 @@ import en from '../../i18n/locales/en.json'
 import es from '../../i18n/locales/es.json'
 import fr from '../../i18n/locales/fr.json'
 import nl from '../../i18n/locales/nl.json'
+import { SUPPORTED_LOCALES } from '~/utils/locales'
 
 type Messages = { [key: string]: string | Messages }
 
@@ -32,6 +33,16 @@ const seededPermissions = readdirSync(migrationsDir)
     .map((match) => match[1]!)
 
 describe('locales', () => {
+    it('the API accepts exactly the languages the profile offers', () => {
+        const goSupported = readFileSync(
+            'backend/internal/platform/locales/locales.go',
+            'utf8',
+        ).match(/var Supported = \[\]string\{([^}]*)\}/)![1]!
+        expect(
+            [...goSupported.matchAll(/"([a-z]+)"/g)].map((m) => m[1]),
+        ).toEqual(SUPPORTED_LOCALES.map((locale) => locale.code))
+    })
+
     it('labels every seeded permission', () => {
         expect(seededPermissions).toContain('manage_tasks')
         for (const permission of seededPermissions) {

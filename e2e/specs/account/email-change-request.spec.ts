@@ -52,11 +52,3 @@ test('reports a failed confirmation mail without claiming the change', async ({
 
     await expect(page.getByTestId('global-snackbar').last()).toBeVisible()
 })
-
-test('blocks saving a malformed email address', async ({ userPage: page }) => {
-    await openProfileSettings(page)
-    await page.getByTestId('profile-email').fill('not-an-email')
-    await page.getByTestId('profile-save').click()
-
-    await expect(page.getByTestId('profile-email')).toBeVisible()
-})

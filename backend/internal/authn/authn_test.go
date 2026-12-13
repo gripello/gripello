@@ -856,6 +856,9 @@ func TestVerificationFlow(t *testing.T) {
 	if status, _ := f.send(http.MethodPost, "/auth/verification/confirm", "", map[string]string{"token": token}); status != http.StatusBadRequest {
 		t.Fatalf("confirm without password = %d", status)
 	}
+	if status, body := f.send(http.MethodPost, "/auth/verification/confirm", "", map[string]string{"token": token + "x", "password": testPassword}); status != http.StatusBadRequest || !strings.Contains(mustJSON(body), `"token":{"code":"validation_invalid_token"`) {
+		t.Errorf("tampered verification token = %d %v", status, body)
+	}
 	if status, _ := f.send(http.MethodPost, "/auth/verification/confirm", "", map[string]string{"token": token, "password": "not-the-password"}); status != http.StatusBadRequest {
 		t.Fatalf("confirm with a wrong password = %d", status)
 	}
@@ -936,6 +939,9 @@ func TestEmailChangeFlow(t *testing.T) {
 	}
 	if status, _ := f.send(http.MethodPost, "/auth/email-change/request", token, map[string]string{"newEmail": "relay-more@example.com"}); status != http.StatusTooManyRequests {
 		t.Errorf("request above the hourly limit = %d, want 429", status)
+	}
+	if status, body := f.send(http.MethodPost, "/auth/email-change/confirm", "", map[string]string{"token": mailToken + "x", "password": testPassword}); status != http.StatusBadRequest || !strings.Contains(mustJSON(body), `"token":{"code":"validation_invalid_token"`) {
+		t.Errorf("tampered email-change token = %d %v", status, body)
 	}
 	if status, body := f.send(http.MethodPost, "/auth/email-change/confirm", "", map[string]string{"token": mailToken, "password": "wrong"}); status != http.StatusBadRequest || !strings.Contains(mustJSON(body), "validation_invalid_password") {
 		t.Errorf("wrong password = %d %v", status, body)

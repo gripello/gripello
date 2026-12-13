@@ -31,6 +31,12 @@ describe('legacyGymRedirect', () => {
         expect(legacyGymRedirect('/admin/reports', '', 'gym-a')).toBe(
             '/gym-a/manage/moderation',
         )
+        expect(legacyGymRedirect('/admin/comments', '', 'gym-a')).toBe(
+            '/gym-a/manage/comments',
+        )
+        expect(legacyGymRedirect('/admin/inventory', '', 'gym-a')).toBe(
+            '/gym-a/manage/inventory',
+        )
         expect(legacyGymRedirect('/admin/activity', '', 'gym-a')).toBe(
             '/account/activity',
         )

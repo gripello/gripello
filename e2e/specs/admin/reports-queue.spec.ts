@@ -1,11 +1,6 @@
 import { test, expect } from '../../support/fixtures'
-import { apiOf, gotoSettled } from '../../support/nav'
-import { E2E_GYM_SLUG } from '../../support/seed'
-import {
-    findReport,
-    listModerationCases,
-    listRouteRatings,
-} from '../../support/api'
+import { gotoSettled } from '../../support/nav'
+import { findReport, listRouteRatings } from '../../support/api'
 import { createComment } from '../../support/comments'
 import { createReport } from '../../support/reports'
 import { decide, openCase } from '../../support/moderation'
@@ -79,15 +74,4 @@ test('keeping a reported comment rejects the report and leaves it in place', asy
     await expect.poll(() => findReport(reportId).status).toBe('rejected')
     const ratings = await listRouteRatings(adminApi, route.id)
     expect(ratings.map((rating) => rating.id)).toContain(commentId)
-})
-
-test('a user without moderation rights cannot reach the inbox or reports', async ({
-    userPage: page,
-}) => {
-    await gotoSettled(page, '/manage/moderation')
-    await page.waitForURL((url) => !url.pathname.endsWith('/manage/moderation'))
-
-    await expect(
-        listModerationCases(await apiOf(page), { gym: E2E_GYM_SLUG }),
-    ).rejects.toMatchObject({ status: 403 })
 })

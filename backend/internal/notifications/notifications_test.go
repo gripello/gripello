@@ -317,6 +317,14 @@ func TestReadAndDeleteOwnNotifications(t *testing.T) {
 	first, second, foreign := insert("climber"), insert("climber"), insert("other")
 
 	f.call("", "GET", "/me/notifications", "", http.StatusUnauthorized)
+	f.call("", "POST", "/me/notifications/read", `{"ids":["`+first+`"]}`, http.StatusUnauthorized)
+	f.call("", "DELETE", "/me/notifications/"+first, "", http.StatusUnauthorized)
+	for _, spoof := range []string{`{"user":"` + f.users["other"] + `"}`, `{"url":"/auth/login"}`, `{"params":{"snippet":"spoofed"}}`, `{"type":"report_decided_removed"}`} {
+		f.call("climber", "PATCH", "/me/notifications/"+first, spoof, http.StatusMethodNotAllowed)
+	}
+	if n := f.count(`SELECT COUNT(*) FROM notifications WHERE id = $1 AND "user" = $2 AND type = 'task_assigned' AND url = '' AND params IS NULL`, first, f.users["climber"]); n != 1 {
+		t.Error("a PATCH changed the notification")
+	}
 	f.call("climber", "POST", "/me/notifications/read", `{"ids":["`+first+`","`+foreign+`"]}`, http.StatusNoContent)
 	if body := f.call("climber", "GET", "/me/notifications?unread=true", "", http.StatusOK); body["total"] != float64(1) {
 		t.Errorf("unread = %v", body)

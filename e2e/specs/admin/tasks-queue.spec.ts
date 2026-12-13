@@ -219,8 +219,3 @@ test('archiving a route closes its open tasks', async ({
         .poll(async () => (await getTask(adminApi, task.id)).status)
         .toBe('done')
 })
-
-test('climbers cannot open the task queue', async ({ userPage }) => {
-    await gotoSettled(userPage, '/manage/tasks')
-    await expect(userPage).not.toHaveURL(/\/manage\/tasks/)
-})

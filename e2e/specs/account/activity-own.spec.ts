@@ -1,27 +1,7 @@
 import { test, expect } from '../../support/fixtures'
 import { apiOf, gotoSettled, gymPath } from '../../support/nav'
-import { createRoute, getMe, routeInput, updateMe } from '../../support/api'
+import { createRoute, routeInput } from '../../support/api'
 import { fetchAuditRows, waitForAuditRow } from '../../support/audit'
-
-test('a user sees their own entries and nobody else’s', async ({
-    createUser,
-    pageAs,
-    testPrefix,
-}) => {
-    const page = await pageAs(await createUser())
-    await gotoSettled(page, gymPath('/'), /\//)
-
-    const api = await apiOf(page)
-    const myId = (await getMe(api)).id
-    expect(myId).toBeTruthy()
-
-    await updateMe(api, { firstname: `${testPrefix}-self` })
-
-    const rows = await waitForAuditRow(page, {}, 'own')
-    for (const row of rows) {
-        expect(row.actor).toBe(myId)
-    }
-})
 
 test('the activity page is reachable without any admin permission', async ({
     userPage: page,

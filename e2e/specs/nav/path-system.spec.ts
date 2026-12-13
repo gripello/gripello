@@ -84,22 +84,13 @@ test('a staff section with no permitted page is left out entirely', async ({
     await expect(page.getByTestId('nav-link-manage-routes')).toBeVisible()
 })
 
-const MOVED = [
-    ['/admin/routes', gymPath('/manage/routes')],
-    ['/admin/comments', gymPath('/manage/comments')],
-    ['/admin/reports', gymPath('/manage/moderation')],
-    ['/admin/analytics', gymPath('/manage/analytics')],
-    ['/admin/inventory', gymPath('/manage/inventory')],
-    ['/admin/activity', '/account/activity'],
-]
-
-for (const [from, to] of MOVED) {
-    test(`${from} redirects to ${to}`, async ({ adminPage: page }) => {
-        const response = await page.goto(from)
-        expect(response?.status()).toBe(200)
-        expect(new URL(page.url()).pathname).toBe(to)
-    })
-}
+test('a moved staff path redirects to its new page', async ({
+    adminPage: page,
+}) => {
+    const response = await page.goto('/admin/reports')
+    expect(response?.status()).toBe(200)
+    expect(new URL(page.url()).pathname).toBe(gymPath('/manage/moderation'))
+})
 
 test('the pages that stayed under /admin are still there', async ({
     adminPage: page,

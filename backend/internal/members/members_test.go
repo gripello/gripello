@@ -281,6 +281,10 @@ func TestChangeMembershipRole(t *testing.T) {
 	if f.count(`SELECT count(*) FROM events WHERE topic NOT LIKE 'gym:%'`) != 0 {
 		t.Error("event published outside the gym topic")
 	}
+
+	newcomer := f.user("newcomer@example.com", false)
+	f.member(newcomer, f.gymA, f.role(f.gymA, "newcomer", []string{}))
+	f.call(http.MethodPost, "/memberships/"+f.membershipOf(newcomer, f.gymA)+"/role", `{"role":"`+manager+`"}`, managerUser, http.StatusOK, `"role":"`+manager+`"`)
 }
 
 func TestGymKeepsAnAdmin(t *testing.T) {

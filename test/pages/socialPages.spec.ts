@@ -49,6 +49,18 @@ describe('social pages', () => {
         )
     })
 
+    it('names a rate-limited climber search instead of finding nobody', () => {
+        expect(page('friends')).toMatch(
+            /v-if="!searching && searchError"[\s\S]*requestErrorKey\(\s*searchError,\s*'errors\.loadFailed',?\s*\)[\s\S]*v-else-if="!searching && !results\.length"/,
+        )
+    })
+
+    it('names a rate-limited follow on the friends page', () => {
+        expect(page('friends')).toContain(
+            "notifyError(t(requestErrorKey(error, 'notifications.error.generic')))",
+        )
+    })
+
     it.each(['friends', '[gym]/feed'])(
         '%s leaves realtime to the cache plugin',
         (name) => {

@@ -22,6 +22,7 @@ import (
 	"gripello/internal/platform/climbers"
 	"gripello/internal/platform/ids"
 	"gripello/internal/platform/jobs"
+	"gripello/internal/platform/locales"
 	"gripello/internal/platform/lockout"
 	"gripello/internal/platform/testapp"
 )
@@ -147,6 +148,9 @@ func TestUpdateProfile(t *testing.T) {
 
 	f.call(f.climber, http.MethodPatch, "/me", `{"username":"Setter","language":"xx","notification_prefs":"no"}`, http.StatusBadRequest,
 		`"username":{"code":"validation_not_unique"`, `"language":{"code":"validation_invalid_value"`, `"notification_prefs":{"code":"validation_invalid_value"`)
+	for _, language := range locales.Supported {
+		f.call(f.climber, http.MethodPatch, "/me", `{"language":"`+language+`"}`, http.StatusOK, `"language":"`+language+`"`)
+	}
 	f.call(f.climber, http.MethodPatch, "/me", `{"followed_walls":["missing","`+wall+`"]}`, http.StatusOK, `"followed_walls":["`+wall+`"]`)
 	f.call(f.climber, http.MethodPatch, "/me", `{"username":"a b"}`, http.StatusBadRequest, "validation_invalid_format")
 	f.call(f.climber, http.MethodPatch, "/me", `{"username":"cleo.c"}`, http.StatusOK, `"username":"cleo.c"`)

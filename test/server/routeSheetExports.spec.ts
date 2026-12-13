@@ -22,9 +22,10 @@ const ROUTES = Array.from({ length: 5 }, (_, index) => ({
     gym: 'gymA',
     name: `Route ${index + 1}`,
     grade: '6a',
-    color: '#ff0000',
+    color: index === 0 ? '#DA5307F6' : '#ff0000',
     type: 'Boulder',
     creator: ['Ann'],
+    screw_date: '2026-03-14',
     expand: { location: { name: 'Hall' }, wall: { name: 'North' } },
 }))
 
@@ -164,6 +165,44 @@ describe('xlsx route export', () => {
         ])
     })
 
+    it('formats dates in the requested locale and cuts the sheet name to 31 characters', async () => {
+        const res = await post('xlsx', {
+            gym: 'gymA',
+            ids: ['r1'],
+            locale: 'de',
+            columns: ['location', 'screw_date'],
+            labels: {
+                location: 'Standort',
+                sheet: 'Kletter/routen: [Halle] Nord mit sehr langem Namen',
+            },
+        })
+        const { Workbook } = await import('@cj-tech-master/excelts')
+        const workbook = new Workbook()
+        await workbook.xlsx.load(Buffer.from(await res.arrayBuffer()))
+        const sheet = workbook.worksheets[0]!
+        expect(sheet.name).toBe('Kletterrouten Halle Nord mit se')
+        expect(sheet.getRow(1).values).toEqual([
+            undefined,
+            'Standort',
+            'Set on',
+        ])
+        expect(sheet.getRow(2).values).toEqual([undefined, 'Hall', '14.3.2026'])
+    })
+
+    it('fills the colour cell with the 6-digit hold colour', async () => {
+        const res = await post('xlsx', {
+            gym: 'gymA',
+            ids: ['r1'],
+            columns: ['color'],
+        })
+        const { Workbook } = await import('@cj-tech-master/excelts')
+        const workbook = new Workbook()
+        await workbook.xlsx.load(Buffer.from(await res.arrayBuffer()))
+        expect(workbook.worksheets[0]!.getRow(2).getCell(1).fill).toMatchObject(
+            { fgColor: { argb: 'FFDA5307' } },
+        )
+    })
+
     it('adds a QR image per route when asked for', async () => {
         const res = await post('xlsx', {
             gym: 'gymA',
@@ -190,10 +229,13 @@ describe('pdf tag export', () => {
         const pdf = Buffer.from(await standard.arrayBuffer())
         expect(pdf.subarray(0, 5).toString()).toBe('%PDF-')
         expect(pageCount(pdf)).toBe(1)
+        const text = pdf.toString('latin1')
+        expect(text).toMatch(/\/BaseFont \/[A-Z]{6}\+Roboto-Regular/)
+        expect(text).not.toContain('/BaseFont /Helvetica')
         expect(goRequests.some((path) => path.startsWith('/api/files/'))).toBe(
             false,
         )
-    }, 30_000)
+    })
 
     it('honours the large layout and fetches the logo when shown', async () => {
         const large = await post('pdf', {
@@ -203,7 +245,7 @@ describe('pdf tag export', () => {
         })
         expect(pageCount(Buffer.from(await large.arrayBuffer()))).toBe(2)
         expect(goRequests).toContain('/api/files/gyms/gymA/logo.png')
-    }, 30_000)
+    })
 
     it('refuses more tags than one export may hold', async () => {
         const ids = Array.from(
