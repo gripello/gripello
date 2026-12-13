@@ -46,86 +46,87 @@ async function expectRejected(request: Promise<unknown>) {
     expect(error.status).toBeLessThan(500)
 }
 
-test('closed registration hides the link and rejects sign-ups', async ({
-    page,
-    api,
-    testPrefix,
-}) => {
-    await setRegistration(api, false)
+test(
+    'closed registration hides the link and rejects sign-ups',
+    { tag: '@global' },
+    async ({ page, api, testPrefix }) => {
+        await setRegistration(api, false)
 
-    await gotoSettled(page, '/auth/login')
-    await expect(page.getByTestId('login-form')).toBeVisible()
-    await expect(page.getByTestId('login-goto-register')).toHaveCount(0)
+        await gotoSettled(page, '/auth/login')
+        await expect(page.getByTestId('login-form')).toBeVisible()
+        await expect(page.getByTestId('login-goto-register')).toHaveCount(0)
 
-    await expectRejected(
-        signup(
-            mailbox(testPrefix, 'closed'),
-            `${testPrefix}closed`.replace(/-/g, ''),
-        ),
-    )
-})
+        await expectRejected(
+            signup(
+                mailbox(testPrefix, 'closed'),
+                `${testPrefix}closed`.replace(/-/g, ''),
+            ),
+        )
+    },
+)
 
-test('a climber signs up, verifies the email and signs in', async ({
-    page,
-    api,
-    testPrefix,
-}) => {
-    await setRegistration(api, true)
-    const email = mailbox(testPrefix, 'signup')
-    const username = `${testPrefix}signup`.replace(/-/g, '')
+test(
+    'a climber signs up, verifies the email and signs in',
+    { tag: '@global' },
+    async ({ page, api, testPrefix }) => {
+        await setRegistration(api, true)
+        const email = mailbox(testPrefix, 'signup')
+        const username = `${testPrefix}signup`.replace(/-/g, '')
 
-    await gotoSettled(page, '/auth/login')
-    await page.getByTestId('login-goto-register').click()
-    await page.getByTestId('register-firstname').fill('Jane')
-    await page.getByTestId('register-lastname').fill('Doe')
-    await page.getByTestId('register-username').fill(username)
-    await page.getByTestId('register-email').fill(email)
-    await page.getByTestId('password-new').fill(PASSWORD)
-    await page.getByTestId('password-confirm').fill(PASSWORD)
-    const signup = page.waitForResponse(
-        (response) =>
-            response.url().includes('/api/auth/register') &&
-            response.request().method() === 'POST',
-    )
-    await page.getByTestId('register-submit').click()
-    expect((await signup).ok()).toBe(true)
-    await expect(page.getByTestId('login-form')).toBeVisible()
+        await gotoSettled(page, '/auth/login')
+        await page.getByTestId('login-goto-register').click()
+        await page.getByTestId('register-firstname').fill('Jane')
+        await page.getByTestId('register-lastname').fill('Doe')
+        await page.getByTestId('register-username').fill(username)
+        await page.getByTestId('register-email').fill(email)
+        await page.getByTestId('password-new').fill(PASSWORD)
+        await page.getByTestId('password-confirm').fill(PASSWORD)
+        const signup = page.waitForResponse(
+            (response) =>
+                response.url().includes('/api/auth/register') &&
+                response.request().method() === 'POST',
+        )
+        await page.getByTestId('register-submit').click()
+        expect((await signup).ok()).toBe(true)
+        await expect(page.getByTestId('login-form')).toBeVisible()
 
-    const created = await platformUser(api, email)
-    expect(created?.verified).toBe(false)
-    expect(created).toMatchObject({ firstname: 'Jane', name: 'Doe' })
-    expect(created?.memberships).toHaveLength(0)
+        const created = await platformUser(api, email)
+        expect(created?.verified).toBe(false)
+        expect(created).toMatchObject({ firstname: 'Jane', name: 'Doe' })
+        expect(created?.memberships).toHaveLength(0)
 
-    const mail = await waitForMail(page, email, { subject: /verify/i })
-    await gotoSettled(page, linkPath(mail, VERIFY_LINK))
-    await page.getByTestId('verify-password').fill(PASSWORD)
-    await page.getByTestId('verify-submit').click()
-    await expect(page.getByTestId('verify-done')).toBeVisible()
+        const mail = await waitForMail(page, email, { subject: /verify/i })
+        await gotoSettled(page, linkPath(mail, VERIFY_LINK))
+        await page.getByTestId('verify-password').fill(PASSWORD)
+        await page.getByTestId('verify-submit').click()
+        await expect(page.getByTestId('verify-done')).toBeVisible()
 
-    await gotoSettled(page, '/auth/login')
-    await signIn(page, email)
-    await page.waitForURL((url) => !url.pathname.startsWith('/auth/login'))
-})
+        await gotoSettled(page, '/auth/login')
+        await signIn(page, email)
+        await page.waitForURL((url) => !url.pathname.startsWith('/auth/login'))
+    },
+)
 
-test('an unverified climber resends the verification mail from the sign-in page', async ({
-    page,
-    createUser,
-}) => {
-    const { id, email, password } = await createUser('user', 'resend')
-    setUserFlags(id, { verified: false })
-    expect(await mailCount(page, email)).toBe(0)
+test(
+    'an unverified climber resends the verification mail from the sign-in page',
+    { tag: '@global' },
+    async ({ page, createUser }) => {
+        const { id, email, password } = await createUser('user', 'resend')
+        setUserFlags(id, { verified: false })
+        expect(await mailCount(page, email)).toBe(0)
 
-    await gotoSettled(page, '/auth/login')
-    await signIn(page, email, password)
-    await expect(page.getByTestId('login-unverified')).toBeVisible()
-    await page.getByTestId('login-resend-verification').click()
-    await expect(page.getByTestId('reset-email')).toHaveValue(email)
-    await page.getByTestId('reset-submit').click()
-    await expect(page.getByTestId('login-form')).toBeVisible()
+        await gotoSettled(page, '/auth/login')
+        await signIn(page, email, password)
+        await expect(page.getByTestId('login-unverified')).toBeVisible()
+        await page.getByTestId('login-resend-verification').click()
+        await expect(page.getByTestId('reset-email')).toHaveValue(email)
+        await page.getByTestId('reset-submit').click()
+        await expect(page.getByTestId('login-form')).toBeVisible()
 
-    const mail = await waitForMail(page, email, { subject: /verify/i })
-    await gotoSettled(page, linkPath(mail, VERIFY_LINK))
-    await page.getByTestId('verify-password').fill(password)
-    await page.getByTestId('verify-submit').click()
-    await expect(page.getByTestId('verify-done')).toBeVisible()
-})
+        const mail = await waitForMail(page, email, { subject: /verify/i })
+        await gotoSettled(page, linkPath(mail, VERIFY_LINK))
+        await page.getByTestId('verify-password').fill(password)
+        await page.getByTestId('verify-submit').click()
+        await expect(page.getByTestId('verify-done')).toBeVisible()
+    },
+)

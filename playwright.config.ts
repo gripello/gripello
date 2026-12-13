@@ -2,16 +2,11 @@ import { defineConfig, devices } from '@playwright/test'
 
 const baseURL = process.env.E2E_BASE_URL || 'https://localhost'
 
-const SETTINGS_WRITERS = [
-    '**/admin/settings.spec.ts',
-    '**/admin/gym-info.spec.ts',
-    '**/admin/tv-screen.spec.ts',
-    '**/admin/platform-settings.spec.ts',
-    '**/admin/platform-operations.spec.ts',
-    '**/admin/privacy-editor.spec.ts',
-    '**/auth/guest-register-link.spec.ts',
-    '**/mail/register.spec.ts',
-]
+// Tests that change platform-wide state other specs read; they run alone after everything else.
+const GLOBAL = /@global/
+
+// Firefox, WebKit and phones only need the happy path of signing in and out.
+const NOT_SMOKE = /auth\/log(?:in|out)\.spec\.ts(?!.*@smoke)/
 
 const BROWSER_SMOKE = [
     '**/auth/login.spec.ts',
@@ -24,8 +19,6 @@ const MOBILE_AUTH = [
     '**/auth/login.spec.ts',
     '**/auth/logout.spec.ts',
     '**/auth/login-brand-contrast.spec.ts',
-    '**/auth/permissions-after-login.spec.ts',
-    '**/auth/provider-reauth.spec.ts',
 ]
 
 const PHONE_FIT = '**/i18n/phone-fit.spec.ts'
@@ -78,7 +71,8 @@ export default defineConfig({
                 locale: 'en-US',
             },
             dependencies: ['setup'],
-            testIgnore: ['**/i18n/**', '**/mobile/**', ...SETTINGS_WRITERS],
+            testIgnore: ['**/i18n/**', '**/mobile/**'],
+            grepInvert: GLOBAL,
         },
         {
             name: 'mobile-en',
@@ -88,7 +82,7 @@ export default defineConfig({
             },
             dependencies: ['setup'],
             testMatch: ['**/mobile/**', ...MOBILE_AUTH],
-            testIgnore: SETTINGS_WRITERS,
+            grepInvert: [GLOBAL, NOT_SMOKE],
         },
         {
             name: 'i18n-de',
@@ -133,12 +127,14 @@ export default defineConfig({
             use: { ...devices['Desktop Firefox'], locale: 'en-US' },
             dependencies: ['setup'],
             testMatch: BROWSER_SMOKE,
+            grepInvert: NOT_SMOKE,
         },
         {
             name: 'webkit-smoke',
             use: { ...devices['Desktop Safari'], locale: 'en-US' },
             dependencies: ['setup'],
             testMatch: BROWSER_SMOKE,
+            grepInvert: NOT_SMOKE,
         },
         {
             name: 'settings-serial',
@@ -147,7 +143,8 @@ export default defineConfig({
                 viewport: { width: 1440, height: 900 },
                 locale: 'en-US',
             },
-            testMatch: SETTINGS_WRITERS,
+            testIgnore: ['**/i18n/**', '**/mobile/**'],
+            grep: GLOBAL,
             fullyParallel: false,
             workers: 1,
         },
