@@ -55,11 +55,11 @@ func TestRunningJobRenewsItsLease(t *testing.T) {
 	ctx := context.Background()
 	pool := testkit.Pool(t)
 	defer func(previous time.Duration) { lease = previous }(lease)
-	lease = 600 * time.Millisecond
+	lease = 300 * time.Millisecond
 	Enqueue(ctx, pool, "slow", "k", nil, 0)
 	job, _ := claim(ctx, pool)
 	run(ctx, pool, map[string]Worker{"slow": func(ctx context.Context, j Job) error {
-		time.Sleep(1500 * time.Millisecond)
+		time.Sleep(2 * lease)
 		if _, stolen := claim(ctx, pool); stolen {
 			t.Error("a job still running was claimed again")
 		}
@@ -102,7 +102,7 @@ func TestQueueClaimsOnlyWithAFreeSlot(t *testing.T) {
 		return nil
 	}}, 1)
 	<-started
-	time.Sleep(1500 * time.Millisecond)
+	time.Sleep(200 * time.Millisecond)
 	var claimed int
 	pool.QueryRow(ctx, `SELECT count(*) FROM jobs WHERE kind = 'busy' AND locked_until IS NOT NULL`).Scan(&claimed)
 	close(release)
@@ -151,18 +151,19 @@ func TestQueueFinishesRunningJobsOnShutdown(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	pool := testkit.Pool(t)
 	Enqueue(ctx, pool, "k", "a", nil, 0)
-	started := make(chan struct{})
+	started, shuttingDown := make(chan struct{}), make(chan struct{})
 	stopped := make(chan struct{})
 	go func() {
 		RunQueue(ctx, pool, map[string]Worker{"k": func(ctx context.Context, j Job) error {
 			close(started)
-			time.Sleep(300 * time.Millisecond)
+			<-shuttingDown
 			return ctx.Err()
 		}}, 1)
 		close(stopped)
 	}()
 	<-started
 	cancel()
+	close(shuttingDown)
 	select {
 	case <-stopped:
 	case <-time.After(stopTimeout + time.Second):

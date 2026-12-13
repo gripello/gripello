@@ -53,6 +53,8 @@ func (i Issuer) Sign(userID, tokenKey, sessionID string) (string, error) {
 
 var ErrInvalidToken = errors.New("invalid token")
 
+var clock = time.Now
+
 type userRow struct {
 	TokenKey      string
 	PlatformAdmin bool
@@ -67,7 +69,7 @@ func Verify(ctx context.Context, pool *pgxpool.Pool, secret, token string) (Prin
 
 func verify(ctx context.Context, pool *pgxpool.Pool, secret, token string) (Principal, time.Time, error) {
 	var claims Claims
-	parser := jwt.NewParser(jwt.WithValidMethods([]string{"HS256"}), jwt.WithExpirationRequired())
+	parser := jwt.NewParser(jwt.WithValidMethods([]string{"HS256"}), jwt.WithExpirationRequired(), jwt.WithTimeFunc(clock))
 	if _, _, err := parser.ParseUnverified(token, &claims); err != nil || claims.ID == "" || claims.Type != "auth" || claims.SessionID == "" {
 		return Principal{}, time.Time{}, ErrInvalidToken
 	}
@@ -120,7 +122,7 @@ func (c *VerifiedTokens) Verify(ctx context.Context, pool *pgxpool.Pool, secret,
 		return Verify(ctx, pool, secret, token)
 	}
 	key := sha256.Sum256([]byte(token))
-	now := time.Now()
+	now := clock()
 	c.mu.Lock()
 	hit, ok := c.entries[key]
 	generation := c.generation

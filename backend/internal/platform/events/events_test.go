@@ -17,7 +17,6 @@ func TestPublishReachesListener(t *testing.T) {
 	got := make(chan Event, 1)
 	bus.Subscribe("gym_changes:", func(e Event) { got <- e })
 	bus.Start(ctx)
-	time.Sleep(200 * time.Millisecond)
 
 	tx, _ := pool.Begin(ctx)
 	if err := Publish(ctx, tx, "gym_changes:g1", "route.created", map[string]string{"id": "r1"}, Audience{Public: true}); err != nil {
@@ -75,7 +74,6 @@ func TestSubscribeOnceClaimsPerHandler(t *testing.T) {
 		bus.Subscribe("audit", func(Event) { runs <- "each" })
 		bus.Start(ctx)
 	}
-	time.Sleep(200 * time.Millisecond)
 	tx, _ := pool.Begin(ctx)
 	Publish(ctx, tx, "audit", "x", nil, Audience{})
 	tx.Commit(ctx)
@@ -109,14 +107,17 @@ func TestSlowerTransactionsEventIsNotSkipped(t *testing.T) {
 	got := make(chan string, 4)
 	bus.Subscribe("t", func(e Event) { got <- e.Kind })
 	bus.Start(ctx)
-	time.Sleep(200 * time.Millisecond)
 
 	slow, _ := pool.Begin(ctx)
 	Publish(ctx, slow, "t", "slow", nil, Audience{})
 	fast, _ := pool.Begin(ctx)
 	Publish(ctx, fast, "t", "fast", nil, Audience{})
 	fast.Commit(ctx)
-	time.Sleep(300 * time.Millisecond)
+	select {
+	case kind := <-got:
+		t.Fatalf("%q overtook the slower transaction", kind)
+	case <-time.After(300 * time.Millisecond):
+	}
 	slow.Commit(ctx)
 	for _, want := range []string{"slow", "fast"} {
 		select {
@@ -176,7 +177,6 @@ func TestFailedOnceHandlerReleasesItsClaimAndRetries(t *testing.T) {
 		}
 	})
 	bus.Start(ctx)
-	time.Sleep(200 * time.Millisecond)
 	tx, _ := pool.Begin(ctx)
 	Publish(ctx, tx, "audit", "x", nil, Audience{})
 	tx.Commit(ctx)
@@ -333,7 +333,6 @@ func TestFullPassDeliversAnEventWhoseRetriesAllFailed(t *testing.T) {
 		delivered <- struct{}{}
 	})
 	bus.Start(ctx)
-	time.Sleep(200 * time.Millisecond)
 	tx, _ := pool.Begin(ctx)
 	Publish(ctx, tx, "audit", "x", nil, Audience{})
 	tx.Commit(ctx)
@@ -451,7 +450,9 @@ func TestDispatchBlockedOnAFullQueueDoesNotBlockSubscribe(t *testing.T) {
 			bus.dispatch(Event{ID: int64(i + 1), Topic: "t"})
 		}
 	}()
-	time.Sleep(100 * time.Millisecond)
+	for len(bus.subs[0].queue) < handlerBacklog {
+		time.Sleep(time.Millisecond)
+	}
 	subscribed := make(chan struct{})
 	go func() {
 		bus.Subscribe("", func(Event) {})

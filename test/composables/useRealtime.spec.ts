@@ -60,6 +60,11 @@ async function connect(clientId = 'c1') {
     )
 }
 
+async function connectWithFakeTimers(clientId: string) {
+    stream().emit('connect', { clientId })
+    await vi.advanceTimersByTimeAsync(0)
+}
+
 beforeEach(() => {
     FakeEventSource.instances = []
     vi.stubGlobal('EventSource', FakeEventSource)
@@ -68,6 +73,7 @@ beforeEach(() => {
 })
 
 afterEach(async () => {
+    vi.useRealTimers()
     for (const stop of stops) stop()
     await new Promise((resolve) => setTimeout(resolve, 0))
 })
@@ -214,43 +220,46 @@ describe('subscribeRealtime', () => {
     })
 
     it('retries a failed subscription with backoff', async () => {
+        vi.useFakeTimers()
         vi.spyOn(console, 'error').mockImplementation(() => {})
         const connected = vi.fn()
         track(onConnect(connected))
         track(subscribeRealtime('own_ticks', vi.fn()))
         api.respond({ status: 503, data: {} }, 503)
-        await connect('c1')
+        await connectWithFakeTimers('c1')
         expect(connected).not.toHaveBeenCalled()
-        await vi.waitFor(() => expect(subscriptionCalls()).toHaveLength(2), {
-            timeout: 2000,
-        })
-        await vi.waitFor(() => expect(connected).toHaveBeenCalledOnce())
+        await vi.advanceTimersByTimeAsync(500)
+        expect(subscriptionCalls()).toHaveLength(1)
+        await vi.advanceTimersByTimeAsync(500)
+        expect(subscriptionCalls()).toHaveLength(2)
+        expect(connected).toHaveBeenCalledOnce()
         expect(subscriptionCalls()[1]!.body).toEqual({ topics: ['own_ticks'] })
     })
 
     it('gives up on a subscription the server refuses', async () => {
+        vi.useFakeTimers()
         vi.spyOn(console, 'error').mockImplementation(() => {})
         track(subscribeRealtime('own_ticks', vi.fn()))
         api.respond({ status: 400, data: {} }, 400)
-        await connect('c1')
-        await new Promise((resolve) => setTimeout(resolve, 1500))
+        await connectWithFakeTimers('c1')
+        await vi.advanceTimersByTimeAsync(60_000)
         expect(subscriptionCalls()).toHaveLength(1)
     })
 
     it('starts the retry backoff over on a new connection', async () => {
+        vi.useFakeTimers()
         vi.spyOn(console, 'error').mockImplementation(() => {})
         track(subscribeRealtime('own_ticks', vi.fn()))
         api.respond({ status: 503, data: {} }, 503)
         api.respond({ status: 503, data: {} }, 503)
-        await connect('c1')
-        await vi.waitFor(() => expect(subscriptionCalls()).toHaveLength(2), {
-            timeout: 2000,
-        })
+        await connectWithFakeTimers('c1')
+        await vi.advanceTimersByTimeAsync(1000)
+        expect(subscriptionCalls()).toHaveLength(2)
         api.respond({ status: 503, data: {} }, 503)
-        await connect('c2')
-        await vi.waitFor(() => expect(subscriptionCalls()).toHaveLength(4), {
-            timeout: 1500,
-        })
+        await connectWithFakeTimers('c2')
+        expect(subscriptionCalls()).toHaveLength(3)
+        await vi.advanceTimersByTimeAsync(1000)
+        expect(subscriptionCalls()).toHaveLength(4)
     })
 
     it('sends one subscription at a time and then the latest topics', async () => {
