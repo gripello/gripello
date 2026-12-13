@@ -2,6 +2,7 @@ import { mount } from '@vue/test-utils'
 import { computed, reactive, ref, watch } from 'vue'
 import ReviewFormDialog from '~/components/review/FormDialog.vue'
 import { createRating, updateRating } from '~/api/ratings'
+import { ApiError } from '~/api/client'
 import { dialogShellStub } from '../__stubs__/dialogShell'
 
 vi.mock('~/api/ratings', () => ({
@@ -15,7 +16,10 @@ beforeEach(() => {
     vi.stubGlobal('watch', watch)
     vi.stubGlobal('computed', computed)
     vi.stubGlobal('useI18n', () => ({ t: (key: string) => key }))
-    vi.stubGlobal('useNotification', () => ({ error: notifyError }))
+    vi.stubGlobal('useNotification', () => ({
+        error: notifyError,
+        notify,
+    }))
     vi.stubGlobal('useCapToken', () => ({ capHeaders: vi.fn() }))
     vi.stubGlobal('useNuxtApp', () => ({ $realtimeCache: realtimeCache }))
     vi.stubGlobal('useCurrentGymId', () => computed(() => 'g1'))
@@ -23,6 +27,7 @@ beforeEach(() => {
 
 const realtimeCache = { applyRating: vi.fn(), revertRating: vi.fn() }
 const notifyError = vi.fn()
+const notify = vi.fn()
 const setErrors = vi.fn()
 
 async function openDialog(
@@ -283,6 +288,45 @@ describe('ReviewFormDialog', () => {
             expect(wrapper.emitted('update:modelValue')).toEqual([[false]]),
         )
         expect(createRating).toHaveBeenCalledTimes(2)
+    })
+
+    it('keeps a review typed after the session ended and asks to sign in again', async () => {
+        vi.mocked(createRating).mockReset()
+        notifyError.mockReset()
+        notify.mockReset()
+        const navigateTo = vi.fn()
+        vi.stubGlobal('navigateTo', navigateTo)
+        history.replaceState(null, '', '/route?id=r1')
+        vi.mocked(createRating).mockRejectedValueOnce(
+            Object.assign(Object.create(ApiError.prototype), {
+                status: 401,
+                sessionEnded: true,
+            }),
+        )
+        const wrapper = await openDialog('5')
+        wrapper
+            .getComponent({ name: 'UInputRating' })
+            .vm.$emit('update:modelValue', 4)
+        await wrapper.get('textarea').setValue('Typed before the session ended')
+        await wrapper.get('[data-testid="review-form-submit"]').trigger('click')
+        await vi.waitFor(() => expect(notify).toHaveBeenCalled())
+
+        expect(notifyError).not.toHaveBeenCalled()
+        expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+        expect(
+            (wrapper.get('textarea').element as HTMLTextAreaElement).value,
+        ).toBe('Typed before the session ended')
+        const [message, color, action, id] = notify.mock.calls[0]!
+        expect([message, color, id]).toEqual([
+            'errors.sessionEnded',
+            'warning',
+            'session-ended',
+        ])
+        action.onClick()
+        expect(navigateTo).toHaveBeenCalledWith({
+            path: '/auth/login',
+            query: { redirect: '/route?id=r1' },
+        })
     })
 
     it('tells a climber who already reviewed the route to edit that review', async () => {

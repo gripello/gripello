@@ -13,12 +13,14 @@ import {
     apiAs,
     createLocation,
     createRoute,
+    deleteGym,
     deleteTestData,
     gymAdminApi,
     platformAdminApi,
     routeInput,
 } from './api'
 import { signInAs } from './auth'
+import { createModerationGym, type ModerationGym } from './moderation'
 import { E2E_GYM_SLUG, ensureUser, type SeededUser } from './seed'
 
 const AUTH_DIR = path.join(import.meta.dirname, '..', '.auth')
@@ -51,6 +53,7 @@ interface Fixtures {
     apiAs: (user: Pick<SeededUser, 'email' | 'password'>) => Promise<Api>
     createUser: (role?: string, label?: string) => Promise<SeededUser>
     pageAs: (user: Pick<SeededUser, 'email' | 'password'>) => Promise<Page>
+    ownGym: ModerationGym & { api: Api; page: () => Promise<Page> }
 }
 
 export async function withGymCookie(
@@ -186,6 +189,15 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
             return page
         })
         for (const context of contexts) await context.close()
+    },
+    ownGym: async ({ api, testPrefix, pageAs }, use) => {
+        const gym = await createModerationGym(testPrefix)
+        await use({
+            ...gym,
+            api: await apiAs(gym.staff),
+            page: () => pageAs(gym.staff),
+        })
+        await deleteGym(api, gym.id)
     },
 })
 

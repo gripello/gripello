@@ -269,16 +269,6 @@ test('an invisible gym stays in its members’ pickers and is gone for everyone 
     }
 })
 
-test('climbers and gym admins are sent away from the platform page', async ({
-    userPage,
-    adminPage,
-}) => {
-    for (const page of [userPage, adminPage]) {
-        await gotoSettled(page, '/platform/gyms', /^https?:\/\/[^/]+\/$/)
-        await expect(page.getByTestId('platform-gym-table')).toHaveCount(0)
-    }
-})
-
 test('a failed first-admin invite still opens the new gym', async ({
     platformPage: page,
     api,

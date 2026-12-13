@@ -16,6 +16,12 @@ const NEEDS_OWN_PROCESS = [
     'test/utils/routeImportTimeZones.spec.ts',
     'test/shared/openingHours.spec.ts',
     'test/shared/logbookTimeZone.spec.ts',
+    'test/server/routeSheetExports.spec.ts',
+    'test/server/routeTag.spec.ts',
+    'test/server/pdfUnicode.spec.ts',
+    'test/server/gradeScalePdf.spec.ts',
+    'test/server/gradeScaleRoute.spec.ts',
+    'test/components/RouteFormDialog.spec.ts',
 ]
 
 const importMetaPolyfill = (): PluginOption => ({

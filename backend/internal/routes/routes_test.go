@@ -197,6 +197,9 @@ func TestRouteListExposesPermanentAndRatings(t *testing.T) {
 	if route["permanent"] != true || route["average_rating"] != 4.0 || route["ratings_count"] != 1.0 {
 		t.Fatalf("route = %v", route)
 	}
+	if one := f.call("", "GET", "/routes/"+id, "", http.StatusOK); one["average_rating"] != 4.0 || one["ratings_count"] != 1.0 {
+		t.Errorf("comment-only review counts in the route's average: %v", one)
+	}
 }
 
 func TestRouteListFilters(t *testing.T) {

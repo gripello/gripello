@@ -472,8 +472,3 @@ test('a tracing image waits for Save and can be undone before that', async ({
         await seeded.cleanup()
     }
 })
-
-test('setters cannot open the map editor', async ({ setterPage: page }) => {
-    await gotoSettled(page, '/admin/map')
-    await expect(page).not.toHaveURL(/\/admin\/map/)
-})

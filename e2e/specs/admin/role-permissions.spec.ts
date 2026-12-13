@@ -39,33 +39,6 @@ test('toggles a permission for a role', async ({
     await expect(checkbox).not.toBeChecked()
 })
 
-test('shows an error and does not persist the change when the update fails', async ({
-    adminPage: page,
-    adminApi,
-    testPrefix,
-}) => {
-    const role = await createRole(adminApi, `${testPrefix}-role`)
-    await gotoSettled(page, '/admin/users#roles')
-    await page.getByTestId(`role-permissions-row-${role.name}`).click()
-
-    const checkbox = page.getByTestId(
-        `role-permissions-${role.name}-manage_settings`,
-    )
-    await expect(checkbox).not.toBeChecked()
-
-    await page.route('**/api/roles/*/permissions', (route) =>
-        route.abort('failed'),
-    )
-
-    await checkbox.click()
-    await expect(page.getByTestId('global-snackbar').last()).toBeVisible()
-    await expect(checkbox).not.toBeChecked()
-
-    await page.unroute('**/api/roles/*/permissions')
-    await reloadSettled(page)
-    await expect(checkbox).not.toBeChecked()
-})
-
 test('grants and revokes a whole permission group at once', async ({
     adminPage: page,
     adminApi,

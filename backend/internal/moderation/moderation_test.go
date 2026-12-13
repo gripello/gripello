@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -16,6 +17,7 @@ import (
 	"gripello/internal/platform"
 	"gripello/internal/platform/events"
 	"gripello/internal/platform/ids"
+	"gripello/internal/platform/mail"
 	"gripello/internal/platform/testapp"
 )
 
@@ -174,9 +176,24 @@ func (f *fixture) notificationURLs(kind string) []string {
 
 func (f *fixture) report(contentType, contentID, reason string) string {
 	f.t.Helper()
+	return f.reportFrom(contentType, contentID, reason, "n@example.com", "de")
+}
+
+func (f *fixture) reportFrom(contentType, contentID, reason, email, language string) string {
+	f.t.Helper()
 	body := `{"content_type":"` + contentType + `","content_id":"` + contentID + `","reason":"` + reason +
-		`","explanation":"Bad","notifier_name":"Nora","notifier_email":"n@example.com","good_faith":true,"language":"de"}`
+		`","explanation":"Bad","notifier_name":"Nora","notifier_email":"` + email + `","good_faith":true,"language":"` + language + `"}`
 	return f.call("", "POST", "/reports", body, http.StatusCreated)["id"].(string)
+}
+
+func (f *fixture) mailsTo(address string) []mail.Message {
+	var to []mail.Message
+	for _, m := range testapp.Mails(f.app) {
+		if slices.Contains(m.To, address) {
+			to = append(to, m)
+		}
+	}
+	return to
 }
 
 func action(name string) string { return `{"action":"` + name + `","reason":"spam"}` }
@@ -390,10 +407,16 @@ func TestRemovingReportedContentHidesIt(t *testing.T) {
 	removal := `{"action":"hide","reason":"hate speech"}`
 
 	f.call("adminB", "POST", url, removal, http.StatusNotFound)
+	f.call("adminB", "GET", url, "", http.StatusNotFound)
+	if items := f.call("adminB", "GET", "/moderation/cases?gym=beta", "", http.StatusOK)["items"].([]any); len(items) != 0 {
+		t.Errorf("another gym's inbox lists %d cases", len(items))
+	}
 	f.call("adminA", "POST", url, removal, http.StatusOK)
 	if f.count(`SELECT count(*) FROM ratings WHERE id = $1`, rating) != 0 {
 		t.Error("removed review is still public")
 	}
+	f.call("", "POST", "/reports", `{"content_type":"rating","content_id":"`+rating+`","reason":"spam_fraud","explanation":"x","notifier_name":"N","notifier_email":"late@example.com","good_faith":true}`,
+		http.StatusBadRequest)
 	if it := f.item("rating", rating); it.State != "hidden" || it.Reason != "hate speech" || it.ReviewedBy != f.users["adminA"] {
 		t.Errorf("hidden item = %+v", it)
 	}
@@ -520,6 +543,10 @@ func TestDecisionsCloseReports(t *testing.T) {
 
 	third := f.report("rating", rating, "harassment")
 	f.call("setterA", "POST", url, action("hide"), http.StatusOK)
+	if n := f.count(`SELECT count(*) FROM reports WHERE id = ANY($1) AND status = 'rejected' AND decision = 'content_kept'
+		AND notifier_email = 'n@example.com' AND content_snapshot = 'rude'`, []string{first, second}); n != 2 {
+		t.Errorf("a later hide rewrote %d decided reports", 2-n)
+	}
 	if f.count(`SELECT count(*) FROM reports WHERE id = $1 AND status = 'actioned' AND decision_reason = 'spam'`, third) != 1 {
 		t.Error("hidden report not actioned")
 	}
@@ -585,6 +612,9 @@ func TestHidingAllContentOfAnAuthor(t *testing.T) {
 	}
 	if f.notifications("content_hidden", "climber") != 1 {
 		t.Error("author should get one hide notice for the whole batch")
+	}
+	if mails := f.mailsTo("climber@example.com"); len(mails) != 1 {
+		t.Errorf("author got %d statements for the batch, want 1", len(mails))
 	}
 	if got := f.notificationURL("content_hidden"); got != "/" {
 		t.Errorf("batch content_hidden url = %s, want the start page", got)
@@ -1060,5 +1090,86 @@ func TestDecisionMailNamesThePrivacyContact(t *testing.T) {
 	}
 	if !named {
 		t.Error("the decision mail does not name the privacy contact")
+	}
+}
+
+func TestDeletingAReportedRouteDecidesItsReports(t *testing.T) {
+	f := newFixture(t)
+	report := f.report("route", f.route, "other")
+	f.item("route", f.route)
+	f.exec(`DELETE FROM routes WHERE id = $1 RETURNING id`, f.route)
+	f.gymChange("route.deleted", f.route)
+	testapp.WaitFor(t, func() bool {
+		return f.count(`SELECT count(*) FROM reports WHERE id = $1 AND status = 'actioned' AND decision = 'content_removed'`, report) == 1
+	})
+}
+
+func TestTheAuthorGetsOneStatementInTheirLanguage(t *testing.T) {
+	f := newFixture(t)
+	f.user("german", "")
+	f.exec(`UPDATE users SET language = 'de' WHERE id = $1 RETURNING id`, f.users["german"])
+	for author, reason := range map[string]string{"climber": "Insulting words.", "german": "Beleidigend."} {
+		rating := f.rating(author, "rude")
+		f.call("adminA", "POST", "/moderation/"+f.item("rating", rating).ID, `{"action":"hide","reason":"`+reason+`"}`, http.StatusOK)
+	}
+	testapp.WaitFor(t, func() bool {
+		return len(f.mailsTo("climber@example.com")) > 0 && len(f.mailsTo("german@example.com")) > 0
+	})
+
+	english := f.mailsTo("climber@example.com")
+	if len(english) != 1 {
+		t.Fatalf("author got %d statements, want 1", len(english))
+	}
+	if m := english[0]; !strings.Contains(m.Subject, "has been hidden") || !strings.Contains(m.Text, "Insulting words.") ||
+		!strings.Contains(m.Text, "Review") || !strings.Contains(m.Text, "out-of-court") {
+		t.Errorf("statement = %s\n%s", m.Subject, m.Text)
+	}
+	german := f.mailsTo("german@example.com")
+	if len(german) != 1 || !strings.Contains(german[0].Subject, "ausgeblendet") || !strings.Contains(german[0].Text, "Beleidigend.") ||
+		strings.Contains(german[0].Text+german[0].Subject, "has been hidden") {
+		t.Errorf("german statement = %+v", german)
+	}
+}
+
+func TestEveryNotifierGetsAReceiptAndOneDecision(t *testing.T) {
+	f := newFixture(t)
+	rating := f.rating("climber", "rude")
+	notifiers := []string{"first@example.com", "second@example.com"}
+	for _, email := range notifiers {
+		f.reportFrom("rating", rating, "harassment", email, "en")
+	}
+	f.call("adminA", "POST", "/moderation/"+f.item("rating", rating).ID, `{"action":"hide","reason":"Insulting."}`, http.StatusOK)
+	testapp.WaitFor(t, func() bool {
+		return f.count(`SELECT count(*) FROM reports WHERE notified_at IS NOT NULL AND receipt_sent`) == 2
+	})
+	for _, email := range notifiers {
+		mails := f.mailsTo(email)
+		if len(mails) != 2 || !strings.Contains(mails[0].Subject, "received") ||
+			!strings.Contains(mails[1].Subject, "Decision") || !strings.Contains(mails[1].Text, "Insulting.") {
+			t.Errorf("mails to %s = %+v", email, mails)
+		}
+	}
+}
+
+func TestAnonymousReportsCannotRelayOrRedirect(t *testing.T) {
+	f := newFixture(t)
+	for i, link := range []string{"javascript:alert(document.domain)", "https://spam.example/offer"} {
+		recipient := "victim" + strconv.Itoa(i) + "@example.com"
+		body := `{"content_type":"route","content_id":"` + f.route + `","content_url":"` + link + `","reason":"spam_fraud",` +
+			`"explanation":"cheap-pills-at-spam.example","notifier_name":"WIN-A-PRIZE","notifier_email":"` + recipient + `","good_faith":true,"language":"fr"}`
+		id := f.call("", "POST", "/reports", body, http.StatusCreated)["id"].(string)
+		if got := f.exec(`SELECT content_url FROM reports WHERE id = $1`, id); got != "/route?id="+f.route {
+			t.Errorf("report took the link %q", got)
+		}
+		testapp.WaitFor(t, func() bool { return len(f.mailsTo(recipient)) == 1 })
+		receipt := f.mailsTo(recipient)[0]
+		if !strings.Contains(receipt.HTML, id) || !strings.HasPrefix(receipt.Subject, "Nous avons reçu votre signalement") || !strings.Contains(receipt.HTML, `lang="fr"`) {
+			t.Errorf("receipt = %s\n%s", receipt.Subject, receipt.HTML)
+		}
+		for _, injected := range []string{"WIN-A-PRIZE", "cheap-pills", "spam.example", "javascript:"} {
+			if strings.Contains(receipt.HTML+receipt.Text, injected) {
+				t.Errorf("receipt relays %q", injected)
+			}
+		}
 	}
 }

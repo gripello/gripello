@@ -1,6 +1,5 @@
 import { test, expect } from '../../support/fixtures'
 import { gotoSettled } from '../../support/nav'
-import { createRating } from '../../support/api'
 
 test('switching to another route via the command palette shows that route', async ({
     page,
@@ -21,39 +20,4 @@ test('switching to another route via the command palette shows that route', asyn
 
     await page.waitForURL(new RegExp(`id=${second.id}`))
     await expect(page.getByTestId('route-page-name')).toHaveText(second.name)
-})
-
-test.describe('french locale', () => {
-    test.use({ locale: 'fr-FR' })
-
-    test('shows the translated route type', async ({ page, route }) => {
-        await gotoSettled(page, `/route?id=${route.id}`)
-        await expect(page.getByTestId('route-type-chip')).toHaveText('Voie')
-    })
-})
-
-test.describe('german locale', () => {
-    test.use({ locale: 'de-DE' })
-
-    test('formats the average rating with a decimal comma', async ({
-        page,
-        api,
-        adminApi,
-        route,
-        testPrefix,
-    }) => {
-        for (const [rater, rating] of [
-            [adminApi, 4],
-            [api, 5],
-        ] as const) {
-            await createRating(rater, route.id, {
-                rating,
-                comment: `${testPrefix}-rated`,
-            })
-        }
-        await gotoSettled(page, `/route?id=${route.id}`)
-        await expect(page.getByTestId('route-avg-rating')).toContainText(
-            /\d,\d/,
-        )
-    })
 })

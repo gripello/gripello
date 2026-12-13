@@ -2,13 +2,14 @@ import { mount } from '@vue/test-utils'
 import { ref } from 'vue'
 import { createI18n } from 'vue-i18n'
 import de from '../../i18n/locales/de.json'
+import fr from '../../i18n/locales/fr.json'
 import RouteHero from '~/components/route/Hero.vue'
 import RouteStatsBar from '~/components/route/StatsBar.vue'
 import LayoutStatTile from '~/components/layout/StatTile.vue'
 import type { ReviewDisplay } from '~/utils/routeReviews'
 import type { RouteListItem } from '~/types/models'
 
-const i18n = createI18n({ legacy: false, locale: 'de', messages: { de } })
+const i18n = createI18n({ legacy: false, locale: 'de', messages: { de, fr } })
 vi.stubGlobal('useI18n', () => i18n.global)
 vi.stubGlobal('useGoBack', () => ({ goBack: () => {} }))
 vi.stubGlobal('useThemeColors', () => ref({ primary: '#228b22' }))
@@ -74,6 +75,19 @@ describe('RouteHero', () => {
                 .find('[data-testid="route-color-chip"]')
                 .exists(),
         ).toBe(false)
+    })
+
+    it('translates the route type chip', () => {
+        i18n.global.locale.value = 'fr'
+        try {
+            expect(
+                mountHero([], { type: 'Route' })
+                    .get('[data-testid="route-type-chip"]')
+                    .text(),
+            ).toBe('Voie')
+        } finally {
+            i18n.global.locale.value = 'de'
+        }
     })
 
     it('marks an archived route', () => {

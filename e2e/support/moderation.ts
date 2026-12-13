@@ -71,11 +71,12 @@ export async function decide(
 export interface ModerationGym {
     id: string
     slug: string
+    locationId: string
     routeId: string
     staff: SeededUser
 }
 
-// Gym-wide switches (upload approval) get their own gym so parallel specs on the shared one stay unaffected.
+// Gym-wide switches and settings get their own gym so parallel specs on the shared one stay unaffected.
 export async function createModerationGym(
     prefix: string,
 ): Promise<ModerationGym> {
@@ -107,7 +108,13 @@ export async function createModerationGym(
         routeInput(`${prefix} Route`, location.id),
         gym.id,
     )
-    return { id: gym.id, slug, routeId: route.id, staff }
+    return {
+        id: gym.id,
+        slug,
+        locationId: location.id,
+        routeId: route.id,
+        staff,
+    }
 }
 
 export async function inboxCount(page: Page): Promise<number> {

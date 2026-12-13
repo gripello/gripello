@@ -1,3 +1,5 @@
+process.env.TZ = 'America/New_York'
+
 import { flushPromises, mount } from '@vue/test-utils'
 import { computed, nextTick, reactive, ref, watch } from 'vue'
 import RouteFormDialog from '~/components/route/FormDialog.vue'
@@ -156,10 +158,15 @@ describe('RouteFormDialog', () => {
         expect(html.slice(grade, color)).not.toContain('route-form-location')
     })
 
-    it('limits the comment to what the API accepts', async () => {
+    it('limits the name and the comment to what the API accepts', async () => {
         const wrapper = await openEdit()
         const comment = wrapper.get('[data-testid="route-form-comment"]')
         expect(comment.attributes('maxlength')).toBe('255')
+        expect(
+            wrapper
+                .get('[data-testid="route-form-name"]')
+                .attributes('maxlength'),
+        ).toBe('100')
     })
 
     it('sends only the changed fields of an edit', async () => {
@@ -175,6 +182,19 @@ describe('RouteFormDialog', () => {
             id: 'r1',
             name: 'Slopy',
         })
+    })
+
+    it('keeps the set date of an edit west of UTC', async () => {
+        vi.mocked(updateRoute).mockResolvedValue({ id: 'r1' } as never)
+        const wrapper = await openEdit()
+        const date = wrapper.get('[data-testid="route-form-screw-date"]')
+        expect((date.element as HTMLInputElement).value).toBe('2026-01-01')
+
+        await wrapper.get('[data-testid="route-form-name"]').setValue('Slopy')
+        await wrapper.get('[data-testid="route-form-submit"]').trigger('click')
+        await flushPromises()
+
+        expect(updateRoute).toHaveBeenCalledWith('r1', { name: 'Slopy' })
     })
 
     it('puts server field errors on the form and keeps the dialog open', async () => {

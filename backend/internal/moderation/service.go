@@ -597,11 +597,13 @@ func (m *module) rehideIn(ctx context.Context, w *work, kindName, contentID stri
 		return err
 	}
 	var current map[string]any
-	err = w.tx.QueryRow(ctx, `SELECT to_jsonb(t) FROM `+k.table+` t WHERE t.id = $1 AND `+k.exposed+` FOR UPDATE`, contentID).Scan(&current)
+	var shown bool
+	// locked even while hidden, so an edit can't land between this check and the caller's later reads
+	err = w.tx.QueryRow(ctx, `SELECT to_jsonb(t), `+k.exposed+` FROM `+k.table+` t WHERE t.id = $1 FOR UPDATE`, contentID).Scan(&current, &shown)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil
 	}
-	if err != nil {
+	if err != nil || !shown {
 		return err
 	}
 	for _, field := range k.files {

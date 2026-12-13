@@ -149,84 +149,89 @@ test('the error filter shows a client error and hides info lines', async ({
     await expect(list.getByText('listening').first()).toBeVisible()
 })
 
-test('platform admins change the server log level', async ({
-    platformPage: page,
-    api,
-}) => {
-    await gotoSettled(page, '/platform/logs')
-    const levels = page.getByTestId('platform-logs-runtime-level')
-    try {
-        await levels.getByRole('radio').nth(2).click()
+test(
+    'platform admins change the server log level',
+    { tag: '@global' },
+    async ({ platformPage: page, api }) => {
+        await gotoSettled(page, '/platform/logs')
+        const levels = page.getByTestId('platform-logs-runtime-level')
+        try {
+            await levels.getByRole('radio').nth(2).click()
+            await expect
+                .poll(
+                    async () =>
+                        (await api.get<{ level: string }>('/platform/logs'))
+                            .level,
+                )
+                .toBe('WARN')
+        } finally {
+            await api.put('/platform/logs/level', { level: 'info' })
+        }
+    },
+)
+
+test(
+    'backups run, keep their schedule and can be deleted',
+    { tag: '@global' },
+    async ({ platformPage: page, api }) => {
+        const before = await api.get<BackupList>('/platform/backups')
+        await gotoSettled(page, '/platform/backups')
+        await expect(page.getByTestId('platform-backups-status')).toBeVisible()
+
+        await page.getByTestId('platform-backups-run').click()
+        let created = ''
         await expect
             .poll(
-                async () =>
-                    (await api.get<{ level: string }>('/platform/logs')).level,
+                async () => {
+                    const list = await api.get<BackupList>('/platform/backups')
+                    created =
+                        list.items.find(
+                            (item) =>
+                                !before.items.some(
+                                    (old) => old.name === item.name,
+                                ),
+                        )?.name ?? ''
+                    return !list.running && !!created
+                },
+                { timeout: 60_000 },
             )
-            .toBe('WARN')
-    } finally {
-        await api.put('/platform/logs/level', { level: 'info' })
-    }
-})
+            .toBe(true)
+        await reloadSettled(page)
+        const row = page.getByTestId(`platform-backup-${created}`)
+        await expect(row).toBeVisible()
 
-test('backups run, keep their schedule and can be deleted', async ({
-    platformPage: page,
-    api,
-}) => {
-    const before = await api.get<BackupList>('/platform/backups')
-    await gotoSettled(page, '/platform/backups')
-    await expect(page.getByTestId('platform-backups-status')).toBeVisible()
+        try {
+            await page.getByTestId('platform-backups-keep').fill('5')
+            await page.getByTestId('platform-backups-keep').press('Tab')
+            await page.getByTestId('platform-backups-save').click()
+            await confirmWithPassword(page, 'platform-backups-admin-password')
+            await expect
+                .poll(
+                    async () =>
+                        (await api.get<BackupList>('/platform/backups'))
+                            .settings.keep,
+                )
+                .toBe(5)
 
-    await page.getByTestId('platform-backups-run').click()
-    let created = ''
-    await expect
-        .poll(
-            async () => {
-                const list = await api.get<BackupList>('/platform/backups')
-                created =
-                    list.items.find(
-                        (item) =>
-                            !before.items.some((old) => old.name === item.name),
-                    )?.name ?? ''
-                return !list.running && !!created
-            },
-            { timeout: 60_000 },
-        )
-        .toBe(true)
-    await reloadSettled(page)
-    const row = page.getByTestId(`platform-backup-${created}`)
-    await expect(row).toBeVisible()
-
-    try {
-        await page.getByTestId('platform-backups-keep').fill('5')
-        await page.getByTestId('platform-backups-keep').press('Tab')
-        await page.getByTestId('platform-backups-save').click()
-        await confirmWithPassword(page, 'platform-backups-admin-password')
-        await expect
-            .poll(
-                async () =>
-                    (await api.get<BackupList>('/platform/backups')).settings
-                        .keep,
-            )
-            .toBe(5)
-
-        await page.getByTestId(`platform-backup-delete-${created}`).click()
-        await confirmWithPassword(page, 'platform-backups-admin-password')
-        await expect(row).toHaveCount(0)
-        const deleted = created
-        await expect
-            .poll(async () =>
-                (await api.get<BackupList>('/platform/backups')).items.map(
-                    (item) => item.name,
-                ),
-            )
-            .not.toContain(deleted)
-        created = ''
-    } finally {
-        const admin = await reauthenticated(api)
-        await admin.put('/platform/backups/settings', before.settings)
-        if (created) await admin.delete(`/platform/backups/${created}`)
-    }
-})
+            await page.getByTestId(`platform-backup-delete-${created}`).click()
+            await confirmWithPassword(page, 'platform-backups-admin-password')
+            await expect(row).toHaveCount(0)
+            const deleted = created
+            await expect
+                .poll(async () =>
+                    (await api.get<BackupList>('/platform/backups')).items.map(
+                        (item) => item.name,
+                    ),
+                )
+                .not.toContain(deleted)
+            created = ''
+        } finally {
+            const admin = await reauthenticated(api)
+            await admin.put('/platform/backups/settings', before.settings)
+            if (created) await admin.delete(`/platform/backups/${created}`)
+        }
+    },
+)
 
 test('platform settings show the status and run the mail check', async ({
     platformPage: page,
@@ -245,37 +250,38 @@ test('platform settings show the status and run the mail check', async ({
         ).toHaveAttribute('data-state', 'ok')
 })
 
-test('a sign-in provider becomes configured once its keys are saved', async ({
-    platformPage: page,
-    api,
-}) => {
-    await gotoSettled(page, '/platform/settings?section=signIn')
-    const provider = page.getByTestId('platform-oauth-oidc')
-    await expect(provider).toHaveAttribute('data-status', 'missing')
-    try {
-        await page.getByTestId('platform-oauth-oidc-toggle').click()
-        await provider
-            .getByRole('textbox', { name: /issuer/i })
-            .fill('https://auth.example.com/realms/e2e')
-        await page
-            .getByTestId('platform-oauth-oidc-client-id')
-            .fill('e2e-client')
-        await provider.locator('input[type="password"]').fill('e2e-secret')
-        await page.getByTestId('platform-oauth-oidc-save').click()
-        await confirmWithPassword(page, 'platform-oauth-admin-password')
-        await expect(provider).toHaveAttribute('data-status', 'configured')
-    } finally {
-        const admin = await reauthenticated(api)
-        await admin.put('/platform/oauth2/oidc', {
-            enabled: false,
-            client_id: '',
-            client_secret: '',
-            display_name: '',
-            issuer_url: '',
-            tenant: '',
-            team_id: '',
-            key_id: '',
-            private_key: '',
-        })
-    }
-})
+test(
+    'a sign-in provider becomes configured once its keys are saved',
+    { tag: '@global' },
+    async ({ platformPage: page, api }) => {
+        await gotoSettled(page, '/platform/settings?section=signIn')
+        const provider = page.getByTestId('platform-oauth-oidc')
+        await expect(provider).toHaveAttribute('data-status', 'missing')
+        try {
+            await page.getByTestId('platform-oauth-oidc-toggle').click()
+            await provider
+                .getByRole('textbox', { name: /issuer/i })
+                .fill('https://auth.example.com/realms/e2e')
+            await page
+                .getByTestId('platform-oauth-oidc-client-id')
+                .fill('e2e-client')
+            await provider.locator('input[type="password"]').fill('e2e-secret')
+            await page.getByTestId('platform-oauth-oidc-save').click()
+            await confirmWithPassword(page, 'platform-oauth-admin-password')
+            await expect(provider).toHaveAttribute('data-status', 'configured')
+        } finally {
+            const admin = await reauthenticated(api)
+            await admin.put('/platform/oauth2/oidc', {
+                enabled: false,
+                client_id: '',
+                client_secret: '',
+                display_name: '',
+                issuer_url: '',
+                tenant: '',
+                team_id: '',
+                key_id: '',
+                private_key: '',
+            })
+        }
+    },
+)

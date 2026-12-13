@@ -1,7 +1,5 @@
-import { Workbook } from '@cj-tech-master/excelts'
 import { test, expect } from '../../support/fixtures'
-import { e2eGymId } from '../../support/api'
-import { authHeader, gotoSettled } from '../../support/nav'
+import { gotoSettled } from '../../support/nav'
 
 test('adding an existing member shows a readable message', async ({
     adminPage: page,
@@ -38,29 +36,4 @@ test('settings image labels and the logo alt text come from i18n', async ({
     await expect(
         page.getByTestId('nav-logo').locator('img').first(),
     ).toHaveAttribute('alt', '')
-})
-
-test('xlsx worksheet is named from the sent label without invalid characters', async ({
-    adminPage: page,
-    route,
-}) => {
-    await gotoSettled(page, '/manage/routes')
-    const headers = await authHeader(page)
-
-    const response = await page.request.post('/api/ui/xlsx', {
-        headers,
-        data: {
-            gym: await e2eGymId(),
-            ids: [route.id],
-            columns: ['name'],
-            labels: {
-                sheet: 'Kletter/routen: [Halle] Nord mit sehr langem Namen',
-            },
-        },
-    })
-    expect(response.ok()).toBe(true)
-
-    const workbook = new Workbook()
-    await workbook.xlsx.load(await response.body())
-    expect(workbook.worksheets[0]!.name).toBe('Kletterrouten Halle Nord mit se')
 })

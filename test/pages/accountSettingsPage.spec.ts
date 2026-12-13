@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { SUPPORTED_LOCALES } from '~/utils/locales'
 
 const source = readFileSync('app/pages/account/settings.vue', 'utf8')
 
@@ -36,5 +37,20 @@ describe('account settings page', () => {
             /else if \(bannerRemoved\.value\) formData\.append\('banner', ''\)/,
         )
         expect(source).not.toMatch(/deleteAvatar|deleteBanner/)
+    })
+
+    it('refuses to save a malformed e-mail address', () => {
+        expect(source).toMatch(/email: \[required\(t\), validEmail\(t\)\]/)
+        expect(source).toMatch(
+            /section === 'profile' &&\s+\(await profileForm\.value\?\.validate\(\{ silent: true \}\)\) === false\s+\)\s+return/,
+        )
+    })
+
+    it('lists languages by code instead of emoji flags', () => {
+        expect(source).toMatch(
+            /<span class="locale-code mr-3">\{\{\s+loc\.code\.toUpperCase\(\)\s+\}\}<\/span>/,
+        )
+        for (const { name } of SUPPORTED_LOCALES)
+            expect(name).not.toMatch(/[\u{1F1E6}-\u{1F1FF}]/u)
     })
 })

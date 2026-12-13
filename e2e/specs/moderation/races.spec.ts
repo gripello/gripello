@@ -120,33 +120,6 @@ test('a second moderator sees a case leave the moment it is decided', async ({
     await expect(stale).toHaveCount(0)
 })
 
-test('reporting a review that is already hidden is refused', async ({
-    adminPage,
-    route,
-    createUser,
-    pageAs,
-    testPrefix,
-}) => {
-    const author = await pageAs(await createUser('user', 'author'))
-    await gotoSettled(author, gymPath('/'))
-    const text = `${testPrefix}-late`
-    const id = await createComment(author, route.id, text)
-    await openCase(adminPage, text)
-    await decide(adminPage, 'hide', 'Spam.')
-
-    const late = mailbox(testPrefix, 'late')
-    // The review is gone, so the report has nothing to point at any more.
-    await expect(
-        fileReport(guestApi(), {
-            contentType: 'rating',
-            contentId: id,
-            explanation: `${testPrefix}-late`,
-            notifierName: 'Late',
-            notifierEmail: late,
-        }),
-    ).rejects.toMatchObject({ status: 400 })
-})
-
 test('a report on a profile that is already hidden is answered at once', async ({
     platformPage,
     apiAs,

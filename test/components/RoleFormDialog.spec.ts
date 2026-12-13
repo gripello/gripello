@@ -6,9 +6,9 @@ import { dialogShellStub } from '../__stubs__/dialogShell'
 
 vi.mock('~/api/members', () => ({ createRole: vi.fn(), updateRole: vi.fn() }))
 
-function mountDialog() {
+function mountDialog(role: Record<string, string> = { name: 'Setter' }) {
     return mount(RoleFormDialog, {
-        props: { role: { name: 'Setter' } },
+        props: { role },
         global: {
             mocks: { $t: (key: string) => key },
             stubs: {
@@ -84,5 +84,16 @@ describe('RoleFormDialog', () => {
 
         expect(createRole).toHaveBeenCalledTimes(1)
         expect(wrapper.emitted('saved')).toEqual([['created', 'r1']])
+    })
+
+    it('keeps the name of the admin role read-only', () => {
+        const name = (role: Record<string, string>) =>
+            mountDialog(role).get('[data-testid="role-form-name"]')
+        expect(name({ id: 'r1', name: 'admin' }).attributes()).toHaveProperty(
+            'readonly',
+        )
+        expect(
+            name({ id: 'r2', name: 'Setter' }).attributes(),
+        ).not.toHaveProperty('readonly')
     })
 })

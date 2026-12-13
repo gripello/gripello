@@ -135,6 +135,11 @@ func TestCreateRatingSetsUserFromAuth(t *testing.T) {
 	}
 	f.call("", "POST", "/routes/"+f.route+"/ratings", `{"rating":6}`, http.StatusBadRequest)
 	f.call("", "POST", "/routes/"+f.route+"/ratings", `{"rating":3,"grade_index":41}`, http.StatusBadRequest)
+	for field, body := range map[string]string{"rating": `{"rating":-1000000}`, "grade_index": `{"rating":3,"grade_index":1e300}`} {
+		if data, _ := f.call("", "POST", "/routes/"+f.route+"/ratings", body, http.StatusBadRequest)["data"].(map[string]any); data[field] == nil {
+			t.Errorf("%s: no %s field error in %v", body, field, data)
+		}
+	}
 	f.call("", "POST", "/routes/"+f.route+"/ratings", `{"rating":3,"grade":"`+strings.Repeat("6", 21)+`"}`, http.StatusBadRequest)
 	f.call("", "POST", "/routes/"+f.route+"/ratings", `{"rating":3,"grade_system":"`+strings.Repeat("x", 31)+`"}`, http.StatusBadRequest)
 	f.call("", "POST", "/routes/"+f.route+"/ratings", `{"comment":"`+strings.Repeat("x", 5001)+`"}`, http.StatusBadRequest)

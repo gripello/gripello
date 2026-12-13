@@ -411,6 +411,24 @@ func TestUrgentDefectNotifiesAndMailsManagers(t *testing.T) {
 	}
 }
 
+func TestUrgentDefectMailSpeaksTheManagersLanguage(t *testing.T) {
+	f := newFixture(t)
+	f.exec(`UPDATE users SET language = 'de' WHERE id = $1 RETURNING id`, f.users["setter2"])
+	f.call("setter", "POST", "/gyms/"+f.gymA+"/tasks", `{"kind":"defect","route":"`+f.route+`","category":"loose_bolt","description":"<b>third bolt</b> spins"}`, http.StatusCreated)
+	f.runUrgentAlerts()
+	mails := testapp.Mails(f.app)
+	if len(mails) != 1 {
+		t.Fatalf("urgent mails = %+v", mails)
+	}
+	m := mails[0]
+	if !strings.HasPrefix(m.Subject, "Dringend: Lockere Schraube") || !strings.Contains(m.HTML, `lang="de"`) || !strings.Contains(m.Text, "/route?id="+f.route) {
+		t.Errorf("urgent mail = %s\n%s", m.Subject, m.Text)
+	}
+	if strings.Contains(m.HTML, "<b>third bolt</b>") || !strings.Contains(m.Text, "third bolt") {
+		t.Errorf("urgent mail html does not escape the description:\n%s", m.HTML)
+	}
+}
+
 func TestStaffTasksAndAssignees(t *testing.T) {
 	f := newFixture(t)
 	gym := "/gyms/" + f.gymA + "/tasks"
@@ -552,7 +570,8 @@ func TestDefectChangesReachOpenRouteDefects(t *testing.T) {
 	if len(open) != 1 || open[0].(map[string]any)["category"] != "loose_hold" {
 		t.Errorf("open defects = %v", open)
 	}
-	if got := items(f.call("", "GET", "/routes/"+f.route+"/defects", "", http.StatusOK)); len(got) != 1 {
+	f.exec(`UPDATE tasks SET description = 'private details' WHERE id = $1 RETURNING id`, id)
+	if got := items(f.call("", "GET", "/routes/"+f.route+"/defects", "", http.StatusOK)); len(got) != 1 || got[0].(map[string]any)["description"] != nil {
 		t.Errorf("route defects = %v", got)
 	}
 	if got := items(f.call("", "GET", "/gyms/alpha/defects/open?route=other", "", http.StatusOK)); len(got) != 0 {

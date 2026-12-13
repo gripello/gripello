@@ -134,7 +134,8 @@ func TestVerifiedTokensRefuseExpiredTokens(t *testing.T) {
 	if _, err := cache.Verify(ctx, pool, "s", token); err != nil {
 		t.Fatal(err)
 	}
-	time.Sleep(2100 * time.Millisecond)
+	defer func(previous func() time.Time) { clock = previous }(clock)
+	clock = func() time.Time { return time.Now().Add(3 * time.Second) }
 	if _, err := cache.Verify(ctx, pool, "s", token); err == nil {
 		t.Error("expired token served from the cache")
 	}

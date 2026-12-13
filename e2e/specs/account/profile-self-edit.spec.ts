@@ -86,13 +86,3 @@ test('does not flag unsaved changes on an untouched profile', async ({
     await page.getByTestId('profile-tab-profile').click()
     await expect(page.getByTestId('profile-unsaved')).toHaveCount(0)
 })
-
-test('lists languages by code instead of emoji flags', async ({
-    userPage: page,
-}) => {
-    await gotoSettled(page, '/account/settings?tab=preferences')
-    await page.getByTestId('profile-language').click()
-    const german = page.getByTestId('profile-language-de')
-    await expect(german).toContainText('DE')
-    await expect(german).not.toHaveText(/[\u{1F1E6}-\u{1F1FF}]/u)
-})

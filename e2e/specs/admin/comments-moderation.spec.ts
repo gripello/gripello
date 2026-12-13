@@ -50,13 +50,3 @@ test('filters comments by star rating', async ({ adminPage: page }) => {
             .getByRole('tab', { name: '5★' }),
     ).toHaveAttribute('aria-selected', 'true')
 })
-
-test('a user without manage_comments is redirected away from /manage/comments', async ({
-    userPage: page,
-}) => {
-    await gotoSettled(page, '/manage/comments')
-    await page.waitForURL((url) => !url.pathname.endsWith('/manage/comments'))
-
-    const res = await page.request.delete('/api/ratings/nonexistent')
-    expect(res.status()).toBeGreaterThanOrEqual(400)
-})

@@ -112,6 +112,36 @@ describe('TaskFormDialog', () => {
         expect(wrapper.emitted('update:modelValue')).toBeUndefined()
     })
 
+    it('stays open after a failed save and a retry creates the same task once', async () => {
+        let fail!: (error: unknown) => void
+        vi.mocked(createTask).mockImplementationOnce(
+            () => new Promise((_, reject) => (fail = reject)),
+        )
+        const wrapper = mountDialog({ routeId: 'r1' })
+        await wrapper.setProps({ modelValue: true })
+        const save = wrapper.get('[data-testid="task-form-save"]')
+
+        await save.trigger('click')
+        await save.trigger('click')
+        await vi.waitFor(() => expect(fail).toBeTypeOf('function'))
+        fail(Object.assign(new Error('boom'), { status: 500 }))
+        await flushPromises()
+
+        expect(createTask).toHaveBeenCalledTimes(1)
+        expect(notifyError).toHaveBeenCalled()
+        expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+
+        vi.mocked(createTask).mockResolvedValueOnce({ id: 't1' } as never)
+        await save.trigger('click')
+        await flushPromises()
+
+        expect(createTask).toHaveBeenCalledTimes(2)
+        expect(vi.mocked(createTask).mock.calls[1]).toEqual(
+            vi.mocked(createTask).mock.calls[0],
+        )
+        expect(wrapper.emitted('saved')).toEqual([[{ id: 't1' }]])
+    })
+
     it('keeps the wall of an existing task while the walls are loading', async () => {
         let resolveWalls!: (walls: unknown[]) => void
         vi.mocked(listWalls).mockImplementationOnce(

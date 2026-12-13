@@ -20,4 +20,13 @@ describe('login page', () => {
             /async function finishLogin\(result: AuthResult\) \{\s+loading.value = true\s+setAuthPersistent\(rememberMe.value\)\s+auth.saveAuth\(result\)/,
         )
     })
+
+    it('shows lockouts and rate limits under the password field', () => {
+        expect(source).toMatch(
+            /if \(!isCredentialError\(err\)\) return notifyError\(resolveAuthError\(err\)\)\s+loginForm\.value\?\.setErrors\(\[\s+\{ name: 'password', message: resolveAuthError\(err\) \},/,
+        )
+        expect(source).toContain(
+            'return t(AUTH_ERROR_KEYS[authErrorKind(err)])',
+        )
+    })
 })

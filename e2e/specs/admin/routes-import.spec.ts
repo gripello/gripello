@@ -1,5 +1,5 @@
 import { test, expect } from '../../support/fixtures'
-import { apiOf, gotoSettled, gymPath } from '../../support/nav'
+import { gotoSettled } from '../../support/nav'
 import { E2E_GYM_SLUG, uiaa } from '../../support/seed'
 import type { Api } from '../../support/api'
 import type { RatingRecord } from '../../../types/models'
@@ -287,15 +287,4 @@ test('imports more ratings than the per-user rating rate limit', async ({
         total: 'true',
     })
     expect(ratings.total).toBe(ratingCount)
-})
-
-test('only route managers may bulk import ratings', async ({
-    userPage: page,
-}) => {
-    await gotoSettled(page, gymPath('/'))
-    await expect(
-        (await apiOf(page)).post(`/gyms/${E2E_GYM_SLUG}/ratings/import`, {
-            ratings: [],
-        }),
-    ).rejects.toMatchObject({ status: 403 })
 })

@@ -1,6 +1,5 @@
 import { test, expect } from '../../support/fixtures'
-import { gotoSettled, gymPath } from '../../support/nav'
-import { E2E_GYM_SLUG } from '../../support/seed'
+import { gotoSettled } from '../../support/nav'
 import { getGym, updateGym } from '../../support/api'
 
 test.beforeEach(async ({ page }) => {
@@ -10,10 +9,10 @@ test.beforeEach(async ({ page }) => {
 })
 
 test('staff save opening hours and the info page shows them', async ({
-    adminPage: page,
-    adminApi,
+    ownGym,
 }) => {
-    await gotoSettled(page, '/admin/settings?section=info')
+    const page = await ownGym.page()
+    await gotoSettled(page, `/${ownGym.slug}/admin/settings?section=info`)
     const description = `E2E gym ${Date.now()}`
     await page.getByTestId('settings-info-description').fill(description)
     await page.getByTestId('opening-hours-mon-add').click()
@@ -26,12 +25,12 @@ test('staff save opening hours and the info page shows them', async ({
     await page.getByTestId('settings-save').click()
     await expect(page.getByTestId('settings-save')).toBeHidden()
 
-    const gym = await getGym(adminApi, E2E_GYM_SLUG)
+    const gym = await getGym(ownGym.api, ownGym.slug)
     expect(gym.description).toBe(description)
     expect(gym.opening_hours?.mon).toEqual([['07:00', '23:00']])
     expect(gym.opening_hours?.fri).toEqual([['07:00', '23:00']])
 
-    await gotoSettled(page, gymPath('/info'))
+    await gotoSettled(page, `/${ownGym.slug}/info`)
     await expect(page.getByTestId('gym-info-description')).toHaveText(
         description,
     )
@@ -43,16 +42,17 @@ test('staff save opening hours and the info page shows them', async ({
 
 test('the info page and the landing map show the gym location after consent', async ({
     page,
-    adminApi,
+    ownGym,
+    testPrefix,
 }) => {
-    await updateGym(adminApi, E2E_GYM_SLUG, {
+    await updateGym(ownGym.api, ownGym.slug, {
         latitude: 52.52,
         longitude: 13.405,
         address: 'Hauptstr. 1\n10115 Berlin',
         amenities: ['showers', 'toilets'],
     })
 
-    await gotoSettled(page, gymPath('/info'))
+    await gotoSettled(page, `/${ownGym.slug}/info`)
     await expect(page.getByTestId('gym-amenity-showers')).toBeVisible()
     await expect(page.getByTestId('gym-amenity-toilets')).toBeVisible()
     await expect(page.getByTestId('gym-directions')).toHaveAttribute(
@@ -76,10 +76,11 @@ test('the info page and the landing map show the gym location after consent', as
 
     await gotoSettled(page, '/')
     const landingMap = page.getByTestId('gym-location-map')
-    await expect(landingMap.locator('.gym-map-pin')).not.toHaveCount(0)
-    await landingMap.locator('.gym-map-pin').first().click()
+    await landingMap
+        .locator(`.gym-map-marker[title="${testPrefix} Gym"] .gym-map-pin`)
+        .click()
     const card = landingMap.getByTestId('gym-map-card')
     await expect(card).toContainText('Hauptstr. 1')
     await card.getByTestId('gym-map-card-open').click()
-    await page.waitForURL((url) => url.pathname === `/${E2E_GYM_SLUG}`)
+    await page.waitForURL((url) => url.pathname === `/${ownGym.slug}`)
 })
