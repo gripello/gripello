@@ -3,6 +3,7 @@ import { THUMBS } from '#shared/utils/thumbs'
 import { fileUrl } from '~/api/client'
 import type { GymRecord } from '~/types/models'
 import { hasLocation } from '~/utils/gymInfo'
+import { logoChipClass } from '~/utils/gymLogo'
 import { gymSubtitle, gymTitle } from '~/utils/gymNames'
 
 const props = defineProps<{ gym: GymRecord }>()
@@ -28,7 +29,8 @@ const { status, label } = useOpenStatus(() => props.gym.opening_hours)
                 v-if="logoUrl"
                 :src="logoUrl"
                 alt=""
-                class="logo-chip size-10 shrink-0 object-contain"
+                class="size-10 shrink-0 object-contain"
+                :class="logoChipClass(gym.page_logo)"
             />
             <div class="min-w-0 flex-1">
                 <h2 class="truncate font-semibold">{{ gymTitle(gym) }}</h2>

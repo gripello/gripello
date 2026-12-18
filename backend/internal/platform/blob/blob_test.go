@@ -41,6 +41,60 @@ func pngBytes(t *testing.T, width, height int) []byte {
 	return buf.Bytes()
 }
 
+func logoBytes(t *testing.T, ink, backdrop color.Color) *bytes.Reader {
+	img := image.NewNRGBA(image.Rect(0, 0, 40, 20))
+	for x := range 40 {
+		for y := range 20 {
+			if x%4 == 0 {
+				img.Set(x, y, ink)
+			} else {
+				img.Set(x, y, backdrop)
+			}
+		}
+	}
+	var buf bytes.Buffer
+	if err := png.Encode(&buf, img); err != nil {
+		t.Fatal(err)
+	}
+	return bytes.NewReader(buf.Bytes())
+}
+
+func TestLightImageNeedsLightInkOnATransparentBackdrop(t *testing.T) {
+	for name, tc := range map[string]struct {
+		ink, backdrop color.Color
+		light         bool
+	}{
+		"white on transparent": {color.White, color.Transparent, true},
+		"black on transparent": {color.Black, color.Transparent, false},
+		"green on transparent": {color.NRGBA{0, 130, 60, 255}, color.Transparent, false},
+		"black on white":       {color.Black, color.White, false},
+		"white on white":       {color.White, color.White, false},
+	} {
+		source := logoBytes(t, tc.ink, tc.backdrop)
+		if got := LightImage(source); got != tc.light {
+			t.Errorf("%s: light = %v", name, got)
+		}
+		if position, _ := source.Seek(0, io.SeekCurrent); position != 0 {
+			t.Errorf("%s: reader left at %d", name, position)
+		}
+	}
+	if LightImage(strings.NewReader("<svg xmlns='http://www.w3.org/2000/svg'/>")) {
+		t.Error("svg measured as light")
+	}
+}
+
+func TestLightNameCannotComeFromAClientFileName(t *testing.T) {
+	if got := LightName("logo_abc.png"); got != "logo_abc-light.png" {
+		t.Errorf("LightName = %q", got)
+	}
+	if name := SanitizeName("logo-light.png"); strings.Contains(name, LightMarker) {
+		t.Errorf("sanitized name %q carries the marker", name)
+	}
+	if !validKey("gyms", "g1", LightName("logo_abc.png")) {
+		t.Error("marked name is not a servable key")
+	}
+}
+
 func newStore(t *testing.T) (*Store, string) {
 	dir := t.TempDir()
 	s, err := NewFS(dir)

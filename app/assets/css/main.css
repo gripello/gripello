@@ -741,6 +741,10 @@
     .logo-chip {
         @apply rounded-md bg-white p-0.5;
     }
+
+    .logo-chip--dark {
+        @apply bg-neutral-900;
+    }
 }
 
 @keyframes page-in-right {

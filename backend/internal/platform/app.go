@@ -33,6 +33,7 @@ type BlobStore interface {
 	Open(ctx context.Context, key string) (io.ReadCloser, error)
 	Delete(ctx context.Context, key string) error
 	Upload(ctx context.Context, key string, r io.Reader, allowed []string, maxBytes int64) (string, error)
+	UploadAs(ctx context.Context, key string, r io.Reader, allowed []string, maxBytes int64) (string, error)
 	WarmThumbs(key string, sizes ...string)
 }
 

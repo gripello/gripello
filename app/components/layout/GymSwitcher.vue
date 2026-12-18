@@ -32,8 +32,11 @@
                     v-if="logoUrl"
                     :src="logoUrl"
                     alt=""
-                    class="gym-switcher__custom logo-chip"
-                    :class="collapsed ? 'max-w-8' : 'max-w-20'"
+                    class="gym-switcher__custom"
+                    :class="[
+                        logoChipClass(currentGym?.page_logo),
+                        collapsed ? 'max-w-8' : 'max-w-20',
+                    ]"
                     data-testid="nav-logo-custom"
                 />
                 <img
@@ -103,6 +106,7 @@ import { fileUrl } from '~/api/client'
 import { listGyms } from '~/api/gyms'
 import type { DropdownMenuItem } from '@nuxt/ui'
 import type { GymRecord } from '~/types/models'
+import { logoChipClass } from '~/utils/gymLogo'
 import { gymTitle } from '~/utils/gymNames'
 import { gymSwitchPath, navContext } from '~/utils/navigation'
 import { readRecentGyms } from '~/utils/recentGyms'
@@ -168,7 +172,7 @@ function gymItem(target: Partial<GymRecord>, role?: string): GymItem {
                       alt: '',
                       ui: {
                           root: 'bg-transparent rounded-md',
-                          image: 'logo-chip object-contain',
+                          image: `${logoChipClass(target.page_logo)} object-contain`,
                       },
                   },
               }

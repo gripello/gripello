@@ -12,6 +12,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"gripello/internal/platform/auth"
+	"gripello/internal/platform/blob"
 	"gripello/internal/platform/db"
 	"gripello/internal/platform/events"
 	"gripello/internal/platform/httpx"
@@ -293,7 +294,11 @@ func (m *module) storeFiles(ctx context.Context, gymID string, files map[string]
 		if err != nil {
 			return stored, err
 		}
-		name, err := m.blob.Upload(ctx, blobKey(gymID, path.Base(header.Filename)), file, fileTypes[field], maxFileSize)
+		name := blob.SanitizeName(path.Base(header.Filename))
+		if field == "page_logo" && blob.LightImage(file) {
+			name = blob.LightName(name)
+		}
+		name, err = m.blob.UploadAs(ctx, blobKey(gymID, name), file, fileTypes[field], maxFileSize)
 		file.Close()
 		if err != nil {
 			return stored, err

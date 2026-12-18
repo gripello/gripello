@@ -97,7 +97,8 @@
                                     v-if="gym.page_logo"
                                     :src="logoUrl(gym)"
                                     alt=""
-                                    class="landing-gym__logo logo-chip"
+                                    class="landing-gym__logo"
+                                    :class="logoChipClass(gym.page_logo)"
                                 />
                                 <UIcon
                                     v-else
@@ -148,6 +149,7 @@ import { fileUrl } from '~/api/client'
 import { listGyms } from '~/api/gyms'
 import type { GymRecord } from '~/types/models'
 import { readRecentGyms } from '~/utils/recentGyms'
+import { logoChipClass } from '~/utils/gymLogo'
 import { gymSubtitle, gymTitle, landingSections } from '~/utils/gymNames'
 import { gymMarkers, hasLocation } from '~/utils/gymInfo'
 import { isInstalledApp } from '~/utils/native'
