@@ -4,6 +4,9 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"image"
+	"image/color"
+	pngimage "image/png"
 	"io"
 	"mime/multipart"
 	"net/http"
@@ -15,6 +18,7 @@ import (
 	"testing"
 
 	"gripello/internal/platform"
+	"gripello/internal/platform/blob"
 	"gripello/internal/platform/config"
 	"gripello/internal/platform/httpx"
 	"gripello/internal/platform/ids"
@@ -530,6 +534,15 @@ func TestGymFiles(t *testing.T) {
 	logo := res.json(t)["page_logo"].(string)
 	if !strings.HasPrefix(logo, "logo_big_") || !strings.HasSuffix(logo, ".png") || !f.stored(gym, logo) {
 		t.Fatalf("logo %q not stored", logo)
+	}
+	white := image.NewNRGBA(image.Rect(0, 0, 8, 8))
+	for x := range 4 {
+		white.Set(x, 0, color.White)
+	}
+	var whiteLogo bytes.Buffer
+	pngimage.Encode(&whiteLogo, white)
+	if name, _ := upload("page_logo", "white.png", whiteLogo.Bytes(), "").json(t)["page_logo"].(string); !strings.HasSuffix(name, blob.LightMarker+".png") || !f.stored(gym, name) {
+		t.Errorf("white logo stored as %q", name)
 	}
 	if res := upload("cover_image", "cover.svg", []byte("<svg xmlns='http://www.w3.org/2000/svg'/>"), ""); res.Status != http.StatusBadRequest {
 		t.Errorf("svg cover accepted: %d %s", res.Status, res.Body)

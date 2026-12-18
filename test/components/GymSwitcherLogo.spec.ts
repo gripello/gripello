@@ -7,7 +7,7 @@ const read = (file: string) =>
 describe('gym logos', () => {
     it('puts gym logos in the switcher menu on the logo chip', () => {
         expect(read('app/components/layout/GymSwitcher.vue')).toMatch(
-            /avatar: \{\s+src: logo,[\s\S]+?image: 'logo-chip object-contain'/,
+            /avatar: \{\s+src: logo,[\s\S]+?image: `\$\{logoChipClass\(target\.page_logo\)\} object-contain`/,
         )
     })
 
@@ -15,6 +15,7 @@ describe('gym logos', () => {
         const css = read('app/assets/css/main.css')
         expect(css).not.toContain('logo-mono')
         expect(css).toMatch(/\.logo-chip \{\s+@apply [^;]*bg-white/)
+        expect(css).toMatch(/\.logo-chip--dark \{\s+@apply [^;]*bg-neutral-900/)
         for (const file of [
             'app/components/layout/BrandLogo.vue',
             'app/components/layout/GymSwitcher.vue',
@@ -23,7 +24,7 @@ describe('gym logos', () => {
             'app/pages/index.vue',
         ]) {
             const source = read(file)
-            expect(source, file).toContain('logo-chip')
+            expect(source, file).toContain('logoChipClass(')
             expect(source, file).not.toMatch(/filter:/)
         }
     })

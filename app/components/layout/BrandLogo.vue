@@ -9,7 +9,8 @@
             v-if="logoUrl"
             :src="logoUrl"
             :alt="logoAlt"
-            class="brand-logo__custom logo-chip"
+            class="brand-logo__custom"
+            :class="logoChipClass(gym?.page_logo)"
             data-testid="nav-logo-custom"
         />
         <template v-else>
@@ -34,6 +35,7 @@
 <script setup lang="ts">
 import { THUMBS } from '#shared/utils/thumbs'
 import { fileUrl } from '~/api/client'
+import { logoChipClass } from '~/utils/gymLogo'
 import type { GymRecord } from '~/types/models'
 
 const props = defineProps<{ gym?: Partial<GymRecord> | null }>()

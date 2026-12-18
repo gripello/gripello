@@ -53,6 +53,37 @@ var thumbSize = regexp.MustCompile(`^(\d+)x(\d+)([tbf])?$`)
 // Without the vips CLI (local dev) thumbs fall back to the pure-Go resizer.
 var vipsPath, _ = exec.LookPath("vips")
 
+// LightImage reports whether r is a mostly transparent-backed raster image whose visible pixels are light, and rewinds r.
+// ponytail: mean brightness of the opaque pixels; a logo mixing white type with a dark emblem reads as dark. Per-region contrast if that shows up.
+func LightImage(r io.ReadSeeker) bool {
+	defer r.Seek(0, io.SeekStart)
+	config, _, err := image.DecodeConfig(r)
+	if err != nil || config.Width*config.Height > maxThumbSourcePixels {
+		return false
+	}
+	r.Seek(0, io.SeekStart)
+	src, _, err := image.Decode(r)
+	if err != nil {
+		return false
+	}
+	bounds := src.Bounds()
+	step := max(1, max(bounds.Dx(), bounds.Dy())/200)
+	var sampled, opaque int
+	var brightness float64
+	for y := bounds.Min.Y; y < bounds.Max.Y; y += step {
+		for x := bounds.Min.X; x < bounds.Max.X; x += step {
+			sampled++
+			red, green, blue, alpha := src.At(x, y).RGBA()
+			if alpha < 0x8000 {
+				continue
+			}
+			opaque++
+			brightness += (0.299*float64(red) + 0.587*float64(green) + 0.114*float64(blue)) / float64(alpha)
+		}
+	}
+	return opaque > 0 && opaque*10 <= sampled*9 && brightness/float64(opaque) >= 0.8
+}
+
 // WarmThumbs renders sizes in the background so the first viewer of a fresh upload gets a cached thumb.
 func (s *Store) WarmThumbs(key string, sizes ...string) {
 	for _, size := range sizes {

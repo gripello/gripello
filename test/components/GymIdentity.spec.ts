@@ -35,6 +35,17 @@ describe('GymIdentity', () => {
         )
         expect(logo.attributes('class')).not.toContain('logo-mono')
         expect(logo.element.parentElement?.classList).toContain('logo-chip')
+        expect(logo.element.parentElement?.classList).not.toContain(
+            'logo-chip--dark',
+        )
+    })
+
+    it('puts a light logo on a dark chip', () => {
+        const wrapper = mountWith(gym({ page_logo: 'logo_abc-light.png' }))
+
+        expect(wrapper.get('img').element.parentElement?.classList).toContain(
+            'logo-chip--dark',
+        )
     })
 
     it('marks inactive and invisible gyms', () => {

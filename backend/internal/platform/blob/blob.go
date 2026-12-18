@@ -145,21 +145,33 @@ func (s *Store) Delete(ctx context.Context, key string) error {
 // Upload stores r under "<table>/<id>/<sanitized name>" (key ends with the client's file name) after checking sniffed type and size.
 func (s *Store) Upload(ctx context.Context, key string, r io.Reader, allowed []string, maxBytes int64) (string, error) {
 	dir, original := path.Split(key)
+	return s.UploadAs(ctx, dir+SanitizeName(original), r, allowed, maxBytes)
+}
+
+// UploadAs is Upload for a key whose file name the caller already sanitized.
+func (s *Store) UploadAs(ctx context.Context, key string, r io.Reader, allowed []string, maxBytes int64) (string, error) {
 	buffered := bufio.NewReaderSize(r, 512)
 	head, _ := buffered.Peek(512)
 	if !slices.Contains(allowed, Sniff(head)) {
 		return "", httpx.NewError(http.StatusBadRequest, "The file type is not allowed.")
 	}
 	limited := &io.LimitedReader{R: buffered, N: maxBytes + 1}
-	filename := SanitizeName(original)
-	if err := s.Put(ctx, dir+filename, limited); err != nil {
+	if err := s.Put(ctx, key, limited); err != nil {
 		return "", err
 	}
 	if limited.N == 0 {
-		s.Delete(ctx, dir+filename)
+		s.Delete(ctx, key)
 		return "", httpx.NewError(http.StatusRequestEntityTooLarge, "The file is too large.")
 	}
-	return filename, nil
+	return path.Base(key), nil
+}
+
+// LightMarker ends the base name of an image that needs a dark backdrop; SanitizeName never emits "-". Mirrored in app/utils/gymLogo.ts.
+const LightMarker = "-light"
+
+func LightName(name string) string {
+	ext := path.Ext(name)
+	return strings.TrimSuffix(name, ext) + LightMarker + ext
 }
 
 var (

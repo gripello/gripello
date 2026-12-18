@@ -2,7 +2,8 @@
     <div class="flex min-w-0 items-center gap-3">
         <span
             v-if="logoUrl"
-            class="inline-flex size-10 shrink-0 items-center justify-center logo-chip p-1"
+            class="inline-flex size-10 shrink-0 items-center justify-center p-1"
+            :class="logoChipClass(gym.page_logo)"
         >
             <img :src="logoUrl" alt="" class="size-full object-contain" />
         </span>
@@ -66,6 +67,7 @@ import { THUMBS } from '#shared/utils/thumbs'
 import { fileUrl } from '~/api/client'
 import type { GymRecord } from '~/types/models'
 import { avatarColor, nameInitials } from '~/utils/avatar'
+import { logoChipClass } from '~/utils/gymLogo'
 import { gymTitle } from '~/utils/gymNames'
 import { gymTrial } from '~/utils/gymTrial'
 
