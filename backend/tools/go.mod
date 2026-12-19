@@ -9,7 +9,7 @@ tool (
 )
 
 require (
-	github.com/air-verse/air v1.67.5
+	github.com/air-verse/air v1.67.7
 	github.com/google/go-licenses/v2 v2.0.1
 	gotest.tools/gotestsum v1.13.0
 )
