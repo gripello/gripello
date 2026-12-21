@@ -22,6 +22,8 @@ pipeline {
 
     options {
         timestamps()
+        // A lost agent (pod OOM-killed or evicted) reruns the build; a failing step doesn't.
+        retry(count: 2, conditions: [kubernetesAgent(), nonresumable()])
         disableConcurrentBuilds()
     }
 
