@@ -11,7 +11,14 @@ def buildCache() {
 }
 
 pipeline {
-    agent { label 'k8s-m' }
+    // A lost agent, or a controller restart during a step that can't resume, reruns the build on a new agent with a
+    // new checkout; a failing step doesn't. (retry() in options would rerun inside the old, already cleaned workspace.)
+    agent {
+        node {
+            label 'k8s-m'
+            retries 2
+        }
+    }
 
     environment {
         IMAGE_NAME = "ghcr.io/gripello/gripello"
@@ -22,8 +29,6 @@ pipeline {
 
     options {
         timestamps()
-        // A lost agent (pod OOM-killed or evicted) reruns the build; a failing step doesn't.
-        retry(count: 2, conditions: [kubernetesAgent(), nonresumable()])
         disableConcurrentBuilds()
     }
 
