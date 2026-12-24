@@ -48,7 +48,7 @@ describe('pod agents', () => {
         [...source.matchAll(/^\s*image: (\S+)$/gm)].map(([, image]) => image)
 
     it('needs no docker daemon', () => {
-        expect(jenkinsfile).toContain("agent { label 'k8s-m' }")
+        expect(jenkinsfile).toMatch(/agent \{\s+node \{\s+label 'k8s-m'\s/)
         expect(jenkinsfile).toContain('ci.buildx {')
         expect(jenkinsfile).not.toMatch(
             /docker compose|--load\b|docker (image|volume|run)\b/,
@@ -150,6 +150,11 @@ describe('pod agents', () => {
             '--metadata-file \\"\\$WORKSPACE_TMP/app-image.json\\"',
         )
         expect(jenkinsfile).toContain('"containerimage.digest"')
+    })
+
+    it('retries an interrupted build on a new agent, not in the cleaned workspace', () => {
+        expect(jenkinsfile).toMatch(/label 'k8s-m'\s+retries 2\s/)
+        expect(jenkinsfile).not.toMatch(/options \{[^}]*\bretry\(/)
     })
 
     it('retries a lost e2e pod', () => {
