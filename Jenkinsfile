@@ -59,7 +59,7 @@ pipeline {
                             },
                             'Typecheck': {
                                 ci.check('Typecheck', log: 'test-results/typecheck-results/typecheck.txt') {
-                                    ci.test('typecheck-results', junit: false, cache: env.CACHE_IMAGE)
+                                    ci.test('typecheck-results', junit: false, cache: env.CACHE_IMAGE, issues: [tool: 'msBuild', file: 'typecheck.txt', id: 'typescript', name: 'TypeScript'])
                                 }
                             },
                             'API Types': {
