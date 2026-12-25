@@ -1,23 +1,15 @@
 <template>
     <div class="mx-auto w-full p-4">
         <LayoutPageHeader :title="t('ticks.logbook')">
-            <template v-if="allTicks.length" #actions>
-                <div class="flex flex-wrap gap-2">
-                    <USelect
-                        v-if="tickGyms.length > 1"
-                        v-model="gymId"
-                        :items="gymItems"
-                        size="sm"
-                        class="min-w-40"
-                        :aria-label="t('ticks.gym')"
-                        data-testid="logbook-gym"
-                    />
-                    <LogbookKindRange
-                        v-model:kind="kind"
-                        v-model:range="range"
-                        test-id-prefix="logbook"
-                    />
-                </div>
+            <template v-if="tickGyms.length > 1" #actions>
+                <USelect
+                    v-model="gymId"
+                    :items="gymItems"
+                    size="sm"
+                    class="min-w-40"
+                    :aria-label="t('ticks.gym')"
+                    data-testid="logbook-gym"
+                />
             </template>
         </LayoutPageHeader>
 
@@ -41,27 +33,6 @@
         </template>
 
         <template v-else>
-            <div class="mb-3 grid grid-cols-12 gap-3">
-                <div
-                    v-for="tile in tiles"
-                    :key="tile.key"
-                    class="col-span-6 md:col-span-3 flex"
-                    :data-testid="`logbook-stat-${tile.key}`"
-                >
-                    <LayoutStatCard
-                        class="w-full"
-                        :title="tile.title"
-                        :value="tile.value"
-                        :previous="tile.previous"
-                        :icon="tile.icon"
-                        :color="tile.color"
-                        :format="tile.format"
-                        :meter="tile.meter"
-                        :subtitle="tile.subtitle"
-                    />
-                </div>
-            </div>
-
             <LayoutTabs
                 v-model="tab"
                 :items="tabItems"
@@ -100,6 +71,33 @@
             </div>
 
             <div v-else-if="tab === 'stats'" role="tabpanel">
+                <div class="mb-3 flex flex-wrap gap-2">
+                    <LogbookKindRange
+                        v-model:kind="kind"
+                        v-model:range="range"
+                        test-id-prefix="logbook"
+                    />
+                </div>
+                <div class="mb-3 grid grid-cols-12 gap-3">
+                    <div
+                        v-for="tile in tiles"
+                        :key="tile.key"
+                        class="col-span-6 md:col-span-3 flex"
+                        :data-testid="`logbook-stat-${tile.key}`"
+                    >
+                        <LayoutStatCard
+                            class="w-full"
+                            :title="tile.title"
+                            :value="tile.value"
+                            :previous="tile.previous"
+                            :icon="tile.icon"
+                            :color="tile.color"
+                            :format="tile.format"
+                            :meter="tile.meter"
+                            :subtitle="tile.subtitle"
+                        />
+                    </div>
+                </div>
                 <div class="grid grid-cols-12 gap-3">
                     <div class="col-span-12 md:col-span-6">
                         <AnalyticsSection

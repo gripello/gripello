@@ -57,7 +57,16 @@
                                     color="primary"
                                     variant="soft"
                                     icon="i-lucide-user-plus"
-                                    :to="signedIn ? '/friends' : '/auth/login'"
+                                    :to="
+                                        signedIn
+                                            ? '/friends'
+                                            : {
+                                                  path: '/auth/login',
+                                                  query: {
+                                                      redirect: '/friends',
+                                                  },
+                                              }
+                                    "
                                 >
                                     {{
                                         signedIn

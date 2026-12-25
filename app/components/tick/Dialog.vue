@@ -89,6 +89,7 @@ import { required, validateRules } from '~/utils/validation'
 import { TICK_TYPES, tickDay, type TickType } from '#shared/utils/ticks'
 import { localDay } from '#shared/utils/ticks'
 import { TICK_TYPE_ICONS } from '~/utils/ticks'
+import type { NotificationAction } from '~/composables/useNotification'
 import { formFieldErrors } from '~/utils/fieldErrors'
 import { useSessionEnded } from '~/composables/useSessionEnded'
 import { requestErrorKey } from '~/utils/errors'
@@ -100,8 +101,9 @@ const props = withDefaults(
     defineProps<{
         routeId?: string | null
         tick?: TickRecord | null
+        savedAction?: NotificationAction
     }>(),
-    { routeId: null, tick: null },
+    { routeId: null, tick: null, savedAction: undefined },
 )
 
 const emit = defineEmits<{ saved: [tick: TickRecord] }>()
@@ -238,7 +240,8 @@ async function submit() {
                   user: authStore.record?.id ?? '',
                   route: props.routeId ?? '',
               })
-        notify(t(queued ? 'ticks.savedOffline' : 'ticks.saved'))
+        if (queued) notify(t('ticks.savedOffline'))
+        else notify(t('ticks.saved'), 'success', props.savedAction)
         emit('saved', saved)
         open.value = false
     } catch (err) {

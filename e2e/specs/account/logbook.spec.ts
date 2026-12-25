@@ -126,6 +126,7 @@ test('the dashboard sums up sends and turns a project into a send', async ({
     await signInAs(page, climber.email, climber.password)
 
     await gotoSettled(page, '/logbook')
+    await page.getByTestId('logbook-tab-stats').click()
     await page.getByTestId('logbook-kind-route').click()
     const value = (key: string) =>
         page.getByTestId(`logbook-stat-${key}`).getByTestId('stats-card-value')
@@ -133,8 +134,6 @@ test('the dashboard sums up sends and turns a project into a send', async ({
     await expect(value('hardest')).toHaveText('7-')
     await expect(value('flashRate')).toHaveText('50%')
     await expect(value('sessions')).toHaveText('1')
-
-    await page.getByTestId('logbook-tab-stats').click()
     await expect(page.getByTestId('logbook-pyramid')).toBeVisible()
     await expect
         .poll(() =>
@@ -156,6 +155,7 @@ test('the dashboard sums up sends and turns a project into a send', async ({
     await card.getByTestId('logbook-project-log').click()
     await page.getByTestId('tick-submit').click()
     await expect(page.getByTestId('logbook-projects-empty')).toBeVisible()
+    await page.getByTestId('logbook-tab-stats').click()
     await expect(value('sends')).toHaveText('3')
 })
 

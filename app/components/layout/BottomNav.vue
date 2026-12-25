@@ -84,7 +84,17 @@ const youTab = computed(() =>
                   text: nameInitials(displayName(user.value)),
               },
           }
-        : { label: t('routes.login'), icon: 'i-lucide-log-in' },
+        : {
+              label: t('routes.login'),
+              icon: 'i-lucide-log-in',
+              to:
+                  route.path === '/account'
+                      ? route.fullPath
+                      : {
+                            path: '/account',
+                            query: { redirect: route.fullPath },
+                        },
+          },
 )
 
 const { badges } = useModerationSummary()

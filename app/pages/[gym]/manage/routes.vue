@@ -259,7 +259,7 @@
                             data-testid="routes-row-edit"
                             @click="routeFormRef?.open(row.original)"
                         />
-                        <RouteViewButton :route-id="row.original.id" compact />
+                        <RouteViewButton :route-id="row.original.id" />
                         <RouteDetails :route_id="row.original.id" />
                     </div>
                 </template>
@@ -322,7 +322,7 @@
                 >
                     <template #actions>
                         <RouteDetails :route_id="route.id" compact />
-                        <RouteViewButton :route-id="route.id" compact />
+                        <RouteViewButton :route-id="route.id" />
                     </template>
                 </RouteManageRow>
             </div>

@@ -225,4 +225,25 @@ describe('TickDialog', () => {
             }),
         )
     })
+
+    it('offers the follow-up action only once the ascent reached the server', async () => {
+        const savedAction = { label: 'ratings.createReview', onClick: vi.fn() }
+        const wrapper = mountDialog()
+        await wrapper.setProps({ modelValue: true, savedAction })
+        const submit = wrapper.get('[data-testid="tick-submit"]')
+
+        createTick.mockResolvedValueOnce({ tick: { id: 't1' }, queued: true })
+        await submit.trigger('click')
+        await flushPromises()
+        expect(notify).toHaveBeenLastCalledWith('ticks.savedOffline')
+
+        createTick.mockResolvedValueOnce({ tick: { id: 't2' }, queued: false })
+        await submit.trigger('click')
+        await flushPromises()
+        expect(notify).toHaveBeenLastCalledWith(
+            'ticks.saved',
+            'success',
+            savedAction,
+        )
+    })
 })
