@@ -21,29 +21,26 @@
                 name="address"
                 :ui="SETTINGS_FIELD_UI"
             >
-                <UInput
-                    v-model="form.address"
-                    icon="i-lucide-map-pin"
-                    :maxlength="300"
-                    class="w-full"
-                    :ui="{ trailing: 'pe-1' }"
-                    data-testid="settings-info-address"
-                    @keydown.enter.prevent="locateAddress"
-                >
-                    <template #trailing>
-                        <UButton
-                            icon="i-lucide-search"
-                            color="neutral"
-                            variant="link"
-                            size="sm"
-                            :label="$t('gymInfo.settings.locate')"
-                            :loading="locating"
-                            :disabled="!form.address.trim()"
-                            data-testid="settings-info-locate"
-                            @click="locateAddress"
-                        />
-                    </template>
-                </UInput>
+                <div class="flex gap-2">
+                    <UInput
+                        v-model="form.address"
+                        icon="i-lucide-map-pin"
+                        :maxlength="300"
+                        class="min-w-0 flex-1"
+                        data-testid="settings-info-address"
+                        @keydown.enter.prevent="locateAddress"
+                    />
+                    <UButton
+                        icon="i-lucide-search"
+                        color="neutral"
+                        variant="soft"
+                        :label="$t('gymInfo.settings.locate')"
+                        :loading="locating"
+                        :disabled="!form.address.trim()"
+                        data-testid="settings-info-locate"
+                        @click="locateAddress"
+                    />
+                </div>
             </UFormField>
             <UFormField
                 :label="$t('gymInfo.settings.website')"
@@ -74,6 +71,7 @@
                 :label="$t('gymInfo.hoursTitle')"
                 name="opening_hours"
                 :ui="SETTINGS_FIELD_UI"
+                class="lg:col-span-2"
             >
                 <AdminOpeningHoursEditor v-model="form.opening_hours" />
             </UFormField>
@@ -81,6 +79,7 @@
                 :label="$t('gymInfo.settings.hoursNote')"
                 name="hours_note"
                 :ui="SETTINGS_FIELD_UI"
+                class="lg:col-span-2"
             >
                 <UTextarea
                     v-model="form.hours_note"

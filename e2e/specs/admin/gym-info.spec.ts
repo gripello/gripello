@@ -40,6 +40,32 @@ test('staff save opening hours and the info page shows them', async ({
     await expect(page.getByTestId('gym-info-status')).toBeVisible()
 })
 
+for (const width of [360, 1280]) {
+    test(`the gym info fields stay apart at ${width}px`, async ({ ownGym }) => {
+        await updateGym(ownGym.api, ownGym.slug, {
+            address: 'Hanauer Landstraße 186, 60314 Frankfurt am Main',
+            opening_hours: { mon: [['10:00', '23:00']] },
+        })
+        const page = await ownGym.page()
+        await page.setViewportSize({ width, height: 800 })
+        await gotoSettled(page, `/${ownGym.slug}/admin/settings?section=info`)
+
+        const box = async (testId: string) =>
+            (await page.getByTestId(testId).boundingBox())!
+        const editor = await box('opening-hours-editor')
+        const remove = await box('opening-hours-mon-0-remove')
+        const note = await box('settings-info-hours-note')
+        expect(remove.x + remove.width).toBeLessThanOrEqual(
+            editor.x + editor.width + 1,
+        )
+        expect(note.y).toBeGreaterThanOrEqual(editor.y + editor.height)
+
+        const address = await box('settings-info-address')
+        const locate = await box('settings-info-locate')
+        expect(address.x + address.width).toBeLessThanOrEqual(locate.x)
+    })
+}
+
 test('the info page and the landing map show the gym location after consent', async ({
     page,
     ownGym,

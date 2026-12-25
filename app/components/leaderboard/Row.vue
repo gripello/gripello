@@ -26,8 +26,10 @@
             <span class="block truncate font-semibold text-highlighted">
                 {{ displayName }}
             </span>
-            <span class="flex gap-2 text-xs text-muted tabular-nums">
-                <span>{{
+            <span
+                class="flex flex-wrap gap-x-2 text-xs text-muted tabular-nums"
+            >
+                <span class="whitespace-nowrap">{{
                     t('leaderboard.sends', { n: row.sends }, row.sends)
                 }}</span>
                 <span v-if="row.flashes" class="flex items-center gap-0.5">

@@ -10,6 +10,10 @@ import {
 const hours = defineModel<GymOpeningHours>({ required: true })
 const { t, locale } = useI18n()
 
+const TIME_INPUT_UI = {
+    base: 'max-sm:[&::-webkit-calendar-picker-indicator]:hidden',
+}
+
 const dayLabel = (day: HoursDay) =>
     day === 'holiday' ? t('gymInfo.holiday') : weekdayName(day, locale.value)
 
@@ -65,7 +69,8 @@ function copyMondayToWeekdays() {
             :ui="{
                 root: 'grid grid-cols-1 items-start gap-x-2 gap-y-1 sm:grid-cols-[9rem_1fr]',
                 labelWrapper: 'flex items-center sm:min-h-9',
-                container: 'mt-0 flex min-w-0 flex-col items-start gap-2',
+                container:
+                    'mt-0 flex w-full min-w-0 flex-col items-start gap-2',
             }"
             :data-testid="`opening-hours-${day}`"
         >
@@ -78,6 +83,7 @@ function copyMondayToWeekdays() {
                     :model-value="interval[0]"
                     type="time"
                     class="min-w-0 flex-1"
+                    :ui="TIME_INPUT_UI"
                     :aria-label="`${dayLabel(day)} ${$t('gymInfo.settings.opens')}`"
                     :data-testid="`opening-hours-${day}-${index}-opens`"
                     @update:model-value="setTime(day, index, 0, String($event))"
@@ -87,6 +93,7 @@ function copyMondayToWeekdays() {
                     :model-value="interval[1]"
                     type="time"
                     class="min-w-0 flex-1"
+                    :ui="TIME_INPUT_UI"
                     :aria-label="`${dayLabel(day)} ${$t('gymInfo.settings.closes')}`"
                     :data-testid="`opening-hours-${day}-${index}-closes`"
                     @update:model-value="setTime(day, index, 1, String($event))"
