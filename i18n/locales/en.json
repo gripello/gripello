@@ -92,6 +92,7 @@
         },
         "eyebrowVerifyEmail": "EMAIL VERIFICATION",
         "eyebrowEmailChange": "EMAIL CHANGE",
+        "checkEmail": "Check your email",
         "verifyEmail": "Verify your email",
         "verifyEmailHint": "Enter the password you signed up with to confirm your address.",
         "wrongPassword": "Wrong password",
@@ -473,7 +474,6 @@
             "verifyEmail": "Your email address has been verified. You can sign in now.",
             "emailChange": "Your email address has been changed. Please sign in again.",
             "passwordChanged": "Your password has been set. You can sign in now.",
-            "registered": "Account created. Check your email to verify your address, then sign in.",
             "verificationSent": "If an unverified account exists, a new verification link is on its way.",
             "archived": "Route archived."
         },
@@ -491,7 +491,6 @@
             "emailChange": "This email change link is invalid or has expired.",
             "resetLinkInvalid": "This password reset link is invalid or has expired. Request a new one from the sign-in page.",
             "captcha": "The spam check failed. Please try again.",
-            "verificationMail": "Your account was created, but the verification email could not be sent. Request a new one from the sign-in page.",
             "account_suspended": "This account is suspended.",
             "account_locked": "Too many failed attempts. Try again in 15 minutes.",
             "mfa_expired": "The sign-in took too long. Please sign in again."

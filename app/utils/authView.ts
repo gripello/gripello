@@ -3,6 +3,7 @@ export const AUTH_VIEWS = [
     'register',
     'requestReset',
     'resendVerification',
+    'checkEmail',
 ] as const
 
 export type AuthView = (typeof AUTH_VIEWS)[number]

@@ -5,7 +5,7 @@
         :title="heading.title"
         :subtitle="heading.subtitle"
         :heading-key="step"
-        back-to="/auth/login"
+        :back-to="loginUrl"
     >
         <template #brand-headline>
             {{ $t(`account.brandHeadline.${brandHeadline}.l1`) }}<br />
@@ -52,7 +52,7 @@
                         size="xl"
                         class="font-semibold"
                         :data-testid="`${testidPrefix}-goto-login`"
-                        @click="navigateTo('/auth/login')"
+                        @click="navigateTo(loginUrl)"
                     >
                         {{ $t('account.login') }}
                     </UButton>
@@ -74,7 +74,7 @@
                         block
                         size="xl"
                         :data-testid="`${testidPrefix}-back`"
-                        @click="navigateTo('/auth/login')"
+                        @click="navigateTo(loginUrl)"
                     >
                         {{ $t('account.login') }}
                     </UButton>
@@ -85,6 +85,8 @@
 </template>
 
 <script setup lang="ts">
+import { safeRedirect } from '~/utils/nav'
+
 type Step = 'form' | 'done' | 'invalid'
 
 interface Heading {
@@ -118,6 +120,10 @@ const route = useRoute()
 const { error: notifyError } = useNotification()
 
 const token = routeParam(route.params, 'token')
+const redirect = safeRedirect(route.query.redirect)
+const loginUrl = redirect
+    ? `/auth/login?redirect=${encodeURIComponent(redirect)}`
+    : '/auth/login'
 const step = ref<Step>(token ? 'form' : 'invalid')
 const submitting = ref(false)
 const loading = computed(

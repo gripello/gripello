@@ -28,6 +28,7 @@ export interface RegisterInput {
     firstname?: string
     name?: string
     language?: string
+    redirect?: string
 }
 
 type Headers = Record<string, string>
@@ -154,9 +155,8 @@ export function logout(store: AuthStore = useAuthStore()) {
         }).catch(() => {})
 }
 
-export async function register(input: RegisterInput, headers?: Headers) {
-    await post('/auth/register', input, headers)
-    return { verificationSent: true }
+export function register(input: RegisterInput, headers?: Headers) {
+    return post('/auth/register', input, headers)
 }
 
 export function requestPasswordReset(email: string, headers?: Headers) {
@@ -175,12 +175,22 @@ export function confirmPasswordReset(
     })
 }
 
-export function requestVerification(email: string, headers?: Headers) {
-    return post('/auth/verification/request', { email }, headers)
+export function requestVerification(
+    email: string,
+    headers?: Headers,
+    redirect?: string | null,
+) {
+    return post(
+        '/auth/verification/request',
+        { email, ...(redirect && { redirect }) },
+        headers,
+    )
 }
 
 export function confirmVerification(token: string, password: string) {
-    return post('/auth/verification/confirm', { token, password })
+    return signIn(
+        post<AuthResult>('/auth/verification/confirm', { token, password }),
+    )
 }
 
 export function requestEmailChange(newEmail: string) {

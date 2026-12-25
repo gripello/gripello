@@ -206,6 +206,7 @@ func (m *module) register(w http.ResponseWriter, r *http.Request) error {
 		Firstname       string `json:"firstname"`
 		Name            string `json:"name"`
 		Language        string `json:"language"`
+		Redirect        string `json:"redirect"`
 	}
 	if err := httpx.Decode(r, &body); err != nil {
 		return err
@@ -275,7 +276,7 @@ func (m *module) register(w http.ResponseWriter, r *http.Request) error {
 	}
 	signup := signupDetails{Username: body.Username, Firstname: strings.TrimSpace(body.Firstname), Name: strings.TrimSpace(body.Name), Language: body.Language, PasswordHash: hash}
 	if taken {
-		if err := m.registerTakenAddress(r, body.Email, signup); err != nil {
+		if err := m.registerTakenAddress(r, body.Email, signup, body.Redirect); err != nil {
 			return err
 		}
 		w.WriteHeader(http.StatusAccepted)
@@ -285,7 +286,7 @@ func (m *module) register(w http.ResponseWriter, r *http.Request) error {
 		VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING `+accountColumns,
 		ids.New(), body.Email, signup.Username, signup.Firstname, signup.Name, signup.Language, hash, newTokenKey()))
 	if db.IsUnique(err, "email") {
-		if err := m.registerTakenAddress(r, body.Email, signup); err != nil {
+		if err := m.registerTakenAddress(r, body.Email, signup, body.Redirect); err != nil {
 			return err
 		}
 		w.WriteHeader(http.StatusAccepted)
@@ -294,7 +295,7 @@ func (m *module) register(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	m.sendVerification(ctx, user)
+	m.sendVerification(ctx, user, body.Redirect)
 	go m.audit(context.WithoutCancel(ctx), AuthEvent{Action: "register", User: user.ID, Label: user.label(), IP: httpx.ClientIP(r)})
 	w.WriteHeader(http.StatusAccepted)
 	return nil
@@ -305,7 +306,7 @@ type signupDetails struct {
 }
 
 // registerTakenAddress lets a sign-up take over an unverified account and tells a verified owner the address is taken.
-func (m *module) registerTakenAddress(r *http.Request, email string, signup signupDetails) error {
+func (m *module) registerTakenAddress(r *http.Request, email string, signup signupDetails, redirect string) error {
 	ctx := r.Context()
 	owner, err := findAccountByEmail(ctx, m.db, email)
 	if isNoRows(err) {
@@ -320,7 +321,7 @@ func (m *module) registerTakenAddress(r *http.Request, email string, signup sign
 			return err
 		}
 		if claimed != nil {
-			m.sendVerification(ctx, *claimed)
+			m.sendVerification(ctx, *claimed, redirect)
 			m.auditRequestFor(r, "register_existing", *claimed)
 			return nil
 		}
@@ -430,10 +431,10 @@ func validatePassword(invalid *httpx.Error, password, confirm string) {
 	}
 }
 
-func (m *module) sendVerification(ctx context.Context, user account) {
+func (m *module) sendVerification(ctx context.Context, user account, redirect string) {
 	token, err := m.signMailToken(user, "verification", "", verificationTokenTTL)
 	if err == nil {
-		m.sendAuthMail(ctx, user, user.Email, platformmail.Verification(user.Firstname, token))
+		m.sendAuthMail(ctx, user, user.Email, platformmail.Verification(user.Firstname, token, redirectPath(redirect)))
 	}
 }
 
@@ -510,7 +511,8 @@ func (m *module) confirmPasswordReset(w http.ResponseWriter, r *http.Request) er
 
 func (m *module) requestVerification(w http.ResponseWriter, r *http.Request) error {
 	var body struct {
-		Email string `json:"email"`
+		Email    string `json:"email"`
+		Redirect string `json:"redirect"`
 	}
 	if err := httpx.Decode(r, &body); err != nil {
 		return err
@@ -520,7 +522,7 @@ func (m *module) requestVerification(w http.ResponseWriter, r *http.Request) err
 	}
 	user, err := findAccountByEmail(r.Context(), m.db, strings.TrimSpace(body.Email))
 	if err == nil && !user.Verified {
-		m.sendVerification(r.Context(), user)
+		m.sendVerification(r.Context(), user, body.Redirect)
 		m.auditRequestFor(r, "verification_request", user)
 	} else if err != nil && !isNoRows(err) {
 		return err
@@ -562,7 +564,11 @@ func (m *module) confirmVerification(w http.ResponseWriter, r *http.Request) err
 	if err != nil {
 		return err
 	}
-	return httpx.NoContent(w, nil)
+	user.Verified = true
+	if err := checkAccess(user); err != nil {
+		return err
+	}
+	return m.firstFactorDone(w, r, user, methodPassword)
 }
 
 func (m *module) requestEmailChange(w http.ResponseWriter, r *http.Request) error {

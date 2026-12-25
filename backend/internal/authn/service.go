@@ -30,6 +30,7 @@ const (
 	sessionUserAgentMax = 300
 
 	verificationTokenTTL  = 48 * time.Hour
+	redirectMax           = 2000
 	unverifiedAccountTTL  = 7 * 24 * time.Hour
 	passwordResetTokenTTL = 30 * time.Minute
 	emailChangeTokenTTL   = 30 * time.Minute

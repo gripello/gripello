@@ -23,7 +23,7 @@ test('the verification mail links into the app, not the admin panel', async ({
     await gotoSettled(page, path)
     await page.getByTestId('verify-password').fill(password)
     await page.getByTestId('verify-submit').click()
-    await expect(page.getByTestId('verify-done')).toBeVisible()
+    await page.waitForURL((url) => !url.pathname.startsWith('/auth/'))
 
     const after = await getPlatformUser(api, id)
     expect(after.verified).toBe(true)

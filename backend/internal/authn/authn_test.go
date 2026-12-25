@@ -846,8 +846,11 @@ func TestVerificationFlow(t *testing.T) {
 	id := f.user("verify@example.com")
 	f.exec(`UPDATE users SET verified = false WHERE id = $1`, id)
 
-	if status, _ := f.send(http.MethodPost, "/auth/verification/request", "", map[string]string{"email": "verify@example.com"}); status != http.StatusNoContent {
+	if status, _ := f.send(http.MethodPost, "/auth/verification/request", "", map[string]string{"email": "verify@example.com", "redirect": "/nord/route?id=r1"}); status != http.StatusNoContent {
 		t.Fatalf("request = %d", status)
+	}
+	if text := f.mails(1)[0].Text; !strings.Contains(text, "?redirect=%2Fnord%2Froute%3Fid%3Dr1") {
+		t.Errorf("verification link lost the return path: %s", text)
 	}
 	token, to := f.lastMailToken(1)
 	if to != "verify@example.com" {
@@ -862,8 +865,12 @@ func TestVerificationFlow(t *testing.T) {
 	if status, _ := f.send(http.MethodPost, "/auth/verification/confirm", "", map[string]string{"token": token, "password": "not-the-password"}); status != http.StatusBadRequest {
 		t.Fatalf("confirm with a wrong password = %d", status)
 	}
-	if status, _ := f.send(http.MethodPost, "/auth/verification/confirm", "", map[string]string{"token": token, "password": testPassword}); status != http.StatusNoContent {
-		t.Fatalf("confirm = %d", status)
+	status, session := f.send(http.MethodPost, "/auth/verification/confirm", "", map[string]string{"token": token, "password": testPassword})
+	if status != http.StatusOK {
+		t.Fatalf("confirm = %d %v", status, session)
+	}
+	if status, _ := f.send(http.MethodPost, "/auth/refresh", session["token"].(string), nil); status != http.StatusOK {
+		t.Errorf("session from the verification = %d", status)
 	}
 	if status, _ := f.login("verify@example.com", testPassword); status != http.StatusOK {
 		t.Errorf("login after verification = %d", status)
@@ -1026,6 +1033,42 @@ func TestRegistration(t *testing.T) {
 	}
 }
 
+func TestVerificationKeepsLoginGuards(t *testing.T) {
+	t.Parallel()
+	f := newFixture(t)
+	verify := func(email string, count int) (int, map[string]any) {
+		f.exec(`UPDATE users SET verified = false WHERE email = $1`, email)
+		f.send(http.MethodPost, "/auth/verification/request", "", map[string]string{"email": email})
+		token, _ := f.lastMailToken(count)
+		return f.send(http.MethodPost, "/auth/verification/confirm", "", map[string]string{"token": token, "password": testPassword})
+	}
+
+	guarded := f.user("guarded@example.com")
+	f.exec(`INSERT INTO mfa_factors (id, "user", kind, name, secret) VALUES ('factor000000001', $1, 'totp', 'Phone', 'JBSWY3DPEHPK3PXP')`, guarded)
+	if status, body := verify("guarded@example.com", 1); status != http.StatusUnauthorized || body["mfaId"] == nil || body["token"] != nil {
+		t.Errorf("account with a second factor = %d %v", status, body)
+	}
+	suspended := f.user("suspended@example.com")
+	f.exec(`UPDATE users SET suspended_until = now() + interval '1 day' WHERE id = $1`, suspended)
+	if status, body := verify("suspended@example.com", 2); status != http.StatusForbidden || body["token"] != nil {
+		t.Errorf("suspended account = %d %v", status, body)
+	}
+	if n := f.count(`SELECT count(*) FROM users WHERE id IN ($1, $2) AND verified`, guarded, suspended); n != 2 {
+		t.Errorf("%d of 2 addresses verified", n)
+	}
+	if n := f.count(`SELECT count(*) FROM sessions WHERE "user" IN ($1, $2)`, guarded, suspended); n != 0 {
+		t.Errorf("%d sessions started past the login guards", n)
+	}
+}
+
+func TestRedirectPathStaysOnTheSite(t *testing.T) {
+	for path, want := range map[string]string{"/nord/route?id=1": "/nord/route?id=1", "//evil.example": "", `/\evil.example`: "", "https://evil.example": "", "": "", "/" + strings.Repeat("a", redirectMax): ""} {
+		if got := redirectPath(path); got != want {
+			t.Errorf("redirectPath(%.40q) = %.40q", path, got)
+		}
+	}
+}
+
 func TestSignupTakesOverAnUnverifiedAccount(t *testing.T) {
 	t.Parallel()
 	f := newFixture(t)
@@ -1063,7 +1106,7 @@ func TestSignupTakesOverAnUnverifiedAccount(t *testing.T) {
 	if status, _ := f.send(http.MethodPost, "/auth/verification/confirm", "", map[string]string{"token": ownerToken, "password": "squatter-pass-1"}); status != http.StatusBadRequest {
 		t.Errorf("link of the second sign-up with the first password = %d, want 400", status)
 	}
-	if status, _ := f.send(http.MethodPost, "/auth/verification/confirm", "", map[string]string{"token": ownerToken, "password": "owner-pass-12"}); status != http.StatusNoContent {
+	if status, _ := f.send(http.MethodPost, "/auth/verification/confirm", "", map[string]string{"token": ownerToken, "password": "owner-pass-12"}); status != http.StatusOK {
 		t.Fatalf("link of the second sign-up = %d", status)
 	}
 	if status, _ := f.login("owner@example.com", "squatter-pass-1"); status == http.StatusOK {

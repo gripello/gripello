@@ -217,7 +217,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Tokens live 7 days; the password proves the link belongs to the clicker (a sign-up retry replaces it). */
+        /** @description Verifies the address and signs in. Tokens live 48 h; the password proves the link belongs to the clicker (a sign-up retry replaces it). Accounts with second factors are verified and get 401 {mfaId, methods}, suspended ones 403. */
         post: operations["confirmVerification"];
         delete?: never;
         options?: never;
@@ -652,7 +652,10 @@ export interface components {
             name?: string;
             /** @enum {string} */
             language?: "" | "en" | "de" | "nl" | "fr" | "es";
+            redirect?: components["schemas"]["RedirectPath"];
         };
+        /** @description Same-origin path the verification link leads back to after signing in; anything else is dropped. */
+        RedirectPath: string;
         Factor: {
             id: string;
             /** @enum {string} */
@@ -1029,6 +1032,7 @@ export interface operations {
             content: {
                 "application/json": {
                     email: string;
+                    redirect?: components["schemas"]["RedirectPath"];
                 };
             };
         };
@@ -1059,14 +1063,26 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Done */
-            204: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["AuthResponse"];
+                };
             };
             400: components["responses"]["Error"];
+            /** @description Second factor required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MFARequired"];
+                };
+            };
+            403: components["responses"]["Error"];
             429: components["responses"]["Error"];
         };
     };

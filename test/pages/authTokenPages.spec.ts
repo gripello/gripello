@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { flushPromises, mount } from '@vue/test-utils'
-import { defineComponent, nextTick, ref, type Component } from 'vue'
+import { defineComponent, nextTick, reactive, ref, type Component } from 'vue'
 import TokenAction from '~/components/auth/TokenAction.vue'
 import ConfirmEmailChangePage from '~/pages/auth/confirm-email-change/[token].vue'
 import ConfirmPasswordResetPage from '~/pages/auth/confirm-password-reset/[token].vue'
@@ -11,7 +11,10 @@ import {
     confirmEmailChange,
     confirmPasswordReset,
     confirmVerification,
+    mfaRequired,
+    register,
     requestPasswordReset,
+    requestVerification,
 } from '~/api/auth'
 
 vi.mock('~/api/auth', () => ({
@@ -129,7 +132,10 @@ function mountPage(page: Component) {
     return mount(page, {
         global: {
             components: { AuthTokenAction: TokenAction },
-            mocks: { $t: (key: string) => key },
+            mocks: {
+                $t: (key: string) => key,
+                navigateTo: (to: string) => navigateTo(to),
+            },
             stubs,
         },
     })
@@ -169,7 +175,14 @@ describe('auth token page states', () => {
         vi.stubGlobal('definePageMeta', () => {})
         vi.stubGlobal('useHead', () => {})
         vi.stubGlobal('navigateTo', vi.fn())
-        vi.stubGlobal('useRoute', () => ({ params: { token: 'tok' } }))
+        vi.stubGlobal('useRoute', () => ({
+            params: { token: 'tok' },
+            query: { redirect: '/nord/route?id=r1' },
+        }))
+        vi.stubGlobal('usePermissions', () => ({
+            memberships: { value: [] },
+            ensureLoaded: vi.fn(),
+        }))
         vi.stubGlobal(
             'routeParam',
             (params: Record<string, string>, name: string) => params[name],
@@ -217,6 +230,38 @@ describe('auth token page states', () => {
             expect(notifyError).not.toHaveBeenCalled()
         },
     )
+
+    async function submitVerification() {
+        const wrapper = mountPage(ConfirmVerificationPage)
+        await wrapper
+            .get('[data-testid="verify-password"]')
+            .setValue('secret-1')
+        await wrapper.get('[data-testid="verify-submit"]').trigger('click')
+        await flushPromises()
+        return wrapper
+    }
+
+    it('returns to the page the sign-up started from once verified', async () => {
+        vi.mocked(confirmVerification).mockReset()
+        await submitVerification()
+        expect(navigateTo).toHaveBeenCalledWith('/nord/route?id=r1', {
+            replace: true,
+        })
+    })
+
+    it('offers sign-in with the return path when a second factor is needed', async () => {
+        vi.mocked(confirmVerification).mockReset().mockRejectedValue({})
+        vi.mocked(mfaRequired).mockReturnValueOnce({
+            mfaId: 'm1',
+            methods: ['totp'],
+        })
+        const wrapper = await submitVerification()
+        expect(navigateTo).not.toHaveBeenCalled()
+        await wrapper.get('[data-testid="verify-goto-login"]').trigger('click')
+        expect(navigateTo).toHaveBeenCalledWith(
+            '/auth/login?redirect=%2Fnord%2Froute%3Fid%3Dr1',
+        )
+    })
 
     it('keeps the reset form and shows a generic error for a non-token failure', async () => {
         vi.mocked(confirmPasswordReset)
@@ -325,5 +370,95 @@ describe('password reset request', () => {
         expect(notifyError).toHaveBeenCalledWith('notifications.error.unknown')
         expect(notify).not.toHaveBeenCalled()
         expect(wrapper.find('[data-testid="reset-form"]').exists()).toBe(true)
+    })
+})
+
+describe('check your email', () => {
+    const replace = vi.fn()
+    const push = vi.fn()
+
+    async function mountView(view: string) {
+        const route = reactive({
+            query: { view, redirect: '/nord/route?id=r1' } as Record<
+                string,
+                string
+            >,
+            hash: '',
+        })
+        replace.mockReset().mockImplementation(({ query }) => {
+            route.query = query
+        })
+        push.mockReset()
+        vi.stubGlobal('useRoute', () => route)
+        vi.stubGlobal('useRouter', () => ({
+            resolve: () => ({ fullPath: '/auth/login' }),
+            push,
+            replace,
+            back: vi.fn(),
+        }))
+        vi.stubGlobal('useI18n', () => ({
+            t: (key: string) => key,
+            locale: ref('en'),
+        }))
+        vi.mocked(register).mockReset()
+        vi.mocked(requestVerification).mockReset()
+        const wrapper = mount(
+            defineComponent({
+                components: { LoginPage },
+                template: '<Suspense><LoginPage /></Suspense>',
+            }),
+            {
+                global: {
+                    mocks: { $t: (key: string) => key },
+                    stubs: {
+                        ...stubs,
+                        LayoutAuthLayout: {
+                            props: ['subtitle'],
+                            template:
+                                '<div><h2>{{ subtitle }}</h2><slot /></div>',
+                        },
+                    },
+                },
+            },
+        )
+        await flushPromises()
+        return wrapper
+    }
+
+    it('stays on screen after sign-up and resends to the same address', async () => {
+        const wrapper = await mountView('register')
+        await wrapper.get('[data-testid="register-username"]').setValue('nora')
+        await wrapper
+            .get('[data-testid="register-email"]')
+            .setValue('nora@example.com')
+        await wrapper.get('[data-testid="register-form"]').trigger('submit')
+        await flushPromises()
+
+        expect(register).toHaveBeenCalledWith(
+            expect.objectContaining({ redirect: '/nord/route?id=r1' }),
+            {},
+        )
+        expect(wrapper.find('[data-testid="check-email"]').exists()).toBe(true)
+        expect(wrapper.get('h2').text()).toBe('nora@example.com')
+
+        await wrapper.get('[data-testid="check-email-resend"]').trigger('click')
+        await flushPromises()
+        expect(requestVerification).toHaveBeenCalledWith(
+            'nora@example.com',
+            {},
+            '/nord/route?id=r1',
+        )
+    })
+
+    it('asks for the address again after a reload', async () => {
+        const wrapper = await mountView('checkEmail')
+        await wrapper.get('[data-testid="check-email-resend"]').trigger('click')
+        expect(requestVerification).not.toHaveBeenCalled()
+        expect(push).toHaveBeenCalledWith({
+            query: {
+                view: 'resendVerification',
+                redirect: '/nord/route?id=r1',
+            },
+        })
     })
 })

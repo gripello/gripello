@@ -29,7 +29,10 @@ function mountAction(action: (token: string) => Promise<unknown>) {
 
 describe('AuthTokenAction', () => {
     beforeEach(() => {
-        vi.stubGlobal('useRoute', () => ({ params: { token: 'tok' } }))
+        vi.stubGlobal('useRoute', () => ({
+            params: { token: 'tok' },
+            query: {},
+        }))
         vi.stubGlobal(
             'routeParam',
             (params: Record<string, string>, name: string) => params[name],
