@@ -26,8 +26,27 @@ describe('gym route page', () => {
 
     it('offers no new review on an archived route but keeps editing your own', () => {
         expect(source).toMatch(
-            /v-if="!metadata\.archived \|\| myReview"\s+:color="isLoggedIn \? 'neutral' : 'primary'"[\s\S]+?data-testid="review-open-cta"/,
+            /v-if="!metadata\.archived \|\| myReview"\s+color="neutral"[\s\S]+?data-testid="review-open-cta"/,
         )
+    })
+
+    it('lets guests log an ascent through sign-in and reopens the dialog on return', () => {
+        expect(source).toMatch(
+            /<UButton\s+color="primary"[\s\S]+?data-testid="tick-open"\s+@click="logAscent"/,
+        )
+        expect(source).toContain(
+            'redirect: gymPath(`/route?id=${route_id.value}&log=1`)',
+        )
+        expect(source).toMatch(
+            /if \(nuxtRoute\.query\.log\)[\s\S]+?tickDialog\.value = isLoggedIn/,
+        )
+    })
+
+    it('offers a review after logging only where one can still be written', () => {
+        expect(source).toMatch(
+            /metadata\.value\?\.archived \|\| myReview\.value\s+\? undefined/,
+        )
+        expect(source).toContain(':saved-action="reviewAction"')
     })
 
     it('offers a retry when reviews or defects fail to load instead of hiding them', () => {

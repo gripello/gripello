@@ -12,8 +12,11 @@ test('the bottom bar leads to gym, community, scanner and account', async ({
     await expect(page.getByTestId('scan-page')).toBeVisible()
 
     await page.getByTestId('bottom-nav-account').click()
-    await page.waitForURL('**/account')
-    await expect(page.getByTestId('me-guest')).toBeVisible()
+    await page.waitForURL('**/account?redirect=/scan')
+    await expect(page.getByTestId('me-login')).toHaveAttribute(
+        'href',
+        '/auth/login?redirect=/scan',
+    )
 
     await page.getByTestId('bottom-nav-feed').click()
     await page.waitForURL('**/feed')

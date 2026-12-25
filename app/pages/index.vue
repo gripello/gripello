@@ -46,20 +46,6 @@
             class="grid gap-4"
             :class="hasMap && 'lg:grid-cols-[minmax(320px,420px)_1fr]'"
         >
-            <GymLocationMap
-                v-if="hasMap"
-                :markers="markers"
-                :zoom="13"
-                :selected="selectedId"
-                class="max-lg:h-[26rem] lg:sticky lg:top-4 lg:order-last lg:h-[calc(100dvh-var(--app-top,64px)-11rem)]"
-                @select="selectedId = $event"
-            >
-                <GymMapCard
-                    v-if="selected"
-                    :gym="selected"
-                    @close="selectedId = null"
-                />
-            </GymLocationMap>
             <div
                 class="min-w-0"
                 :class="
@@ -139,6 +125,20 @@
                     data-testid="landing-empty"
                 />
             </div>
+            <GymLocationMap
+                v-if="hasMap"
+                :markers="markers"
+                :zoom="13"
+                :selected="selectedId"
+                class="max-lg:h-[26rem] lg:sticky lg:top-4 lg:h-[calc(100dvh-var(--app-top,64px)-11rem)]"
+                @select="selectedId = $event"
+            >
+                <GymMapCard
+                    v-if="selected"
+                    :gym="selected"
+                    @close="selectedId = null"
+                />
+            </GymLocationMap>
         </div>
     </div>
 </template>

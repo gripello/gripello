@@ -33,20 +33,19 @@
                         data-testid="route-actions"
                     >
                         <UButton
-                            v-if="isLoggedIn"
                             color="primary"
                             size="lg"
                             class="grow justify-center lg:grow-0"
                             icon="i-lucide-circle-check"
                             data-testid="tick-open"
-                            @click="tickDialog = true"
+                            @click="logAscent"
                         >
                             {{ t('ticks.logAscent') }}
                         </UButton>
                         <UButton
                             v-if="!metadata.archived || myReview"
-                            :color="isLoggedIn ? 'neutral' : 'primary'"
-                            :variant="isLoggedIn ? 'soft' : 'solid'"
+                            color="neutral"
+                            variant="soft"
                             size="lg"
                             class="grow justify-center lg:grow-0"
                             :icon="
@@ -96,6 +95,7 @@
                             v-if="isLoggedIn || tickDialog"
                             v-model="tickDialog"
                             :route-id="route_id"
+                            :saved-action="reviewAction"
                             @saved="refreshTickedRoutes()"
                         />
                         <ReviewFormDialog
@@ -303,6 +303,27 @@ const betaVideos = useTemplateRef<{ openAdd: () => void }>('betaVideos')
 const tickDialog = ref(false)
 const reviewDialog = ref(false)
 const defectDialog = ref(false)
+const reviewAction = computed(() =>
+    metadata.value?.archived || myReview.value
+        ? undefined
+        : {
+              label: t('ratings.createReview'),
+              onClick: () => (reviewDialog.value = true),
+          },
+)
+
+function logAscent() {
+    if (isLoggedIn) {
+        tickDialog.value = true
+        return
+    }
+    return navigateTo({
+        path: '/auth/login',
+        query: {
+            redirect: gymPath(`/route?id=${route_id.value}&log=1`),
+        },
+    })
+}
 const taskDialog = ref(false)
 const moreActions = computed<DropdownMenuItem[][]>(() => {
     const record = metadata.value
@@ -421,6 +442,11 @@ if (routeDetail.data.value?.gym && routeDetail.data.value.gym !== gymId.value)
 loading.value = false
 
 onMounted(async () => {
+    if (nuxtRoute.query.log) {
+        const { log: _, ...query } = nuxtRoute.query
+        await navigateTo({ query, hash: nuxtRoute.hash }, { replace: true })
+        tickDialog.value = isLoggedIn
+    }
     const hash = window.location.hash
     if (hash.startsWith('#comment-')) {
         targetCommentId.value = hash.slice('#comment-'.length)

@@ -69,3 +69,22 @@ test('signing in from the sidebar returns to the route with its hash', async ({
     await page.goBack()
     await expect(page).not.toHaveURL(/\/auth\/login/)
 })
+
+test('a guest logs an ascent from the scanned route and is offered a review', async ({
+    page,
+    route,
+    createUser,
+}) => {
+    const user = await createUser('user', 'return-log')
+    await gotoSettled(page, `${gymPath('/route')}?id=${route.id}`)
+    await page.getByTestId('tick-open').click()
+    await page.waitForURL(/\/auth\/login/)
+    await fillLogin(page, user.email, user.password)
+    await page.getByTestId('login-submit').click()
+
+    await expect(page.getByTestId('tick-dialog')).toBeVisible()
+    await expect(page).toHaveURL(`${gymPath('/route')}?id=${route.id}`)
+    await page.getByTestId('tick-submit').click()
+    await page.getByTestId('global-snackbar-action').click()
+    await expect(page.getByTestId('review-form-dialog')).toBeVisible()
+})

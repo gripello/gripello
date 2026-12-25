@@ -170,7 +170,7 @@
                 </template>
                 <template #actions-cell="{ row }">
                     <div class="flex items-center gap-2 justify-end">
-                        <RouteViewButton :route-id="row.original.id" compact />
+                        <RouteViewButton :route-id="row.original.id" />
                         <RouteDetails :route_id="row.original.id" compact />
                     </div>
                 </template>
@@ -196,31 +196,19 @@
             >
                 {{ $t('climbing.routesFound', { n: totalItems }) }}
             </p>
-            <div
-                class="mt-2 grid grid-cols-1 gap-4 md:grid-cols-2"
+            <LayoutListGroup
+                v-if="routes.length"
+                class="mt-2"
                 data-testid="index-cards"
             >
-                <RouteCard
+                <RouteListRow
                     v-for="route in routes"
                     :key="route.id"
                     :route="route"
                     :ticked="tickedRouteIds.has(route.id)"
                     :defect="defectsByRoute.get(route.id)"
-                >
-                    <template #actions>
-                        <div class="flex items-center gap-2 justify-end">
-                            <RouteViewButton
-                                :route-id="route.id"
-                                class="after:absolute after:inset-0"
-                            />
-                            <RouteDetails
-                                :route_id="route.id"
-                                class="relative z-1"
-                            />
-                        </div>
-                    </template>
-                </RouteCard>
-            </div>
+                />
+            </LayoutListGroup>
 
             <div ref="sentinelRef" class="p-4 text-center">
                 <UIcon

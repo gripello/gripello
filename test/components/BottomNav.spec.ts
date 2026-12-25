@@ -6,10 +6,12 @@ import BottomNav from '~/components/layout/BottomNav.vue'
 
 const authRecord = ref<Record<string, string> | null>(null)
 vi.stubGlobal('useAuthRecord', () => authRecord)
-vi.stubGlobal('useRoute', () => ({
+const route = {
     path: '/e2e/routes',
+    fullPath: '/e2e/routes?sort=name',
     params: { gym: 'e2e' },
-}))
+}
+vi.stubGlobal('useRoute', () => route)
 vi.stubGlobal('useGymCookie', () => ref('e2e'))
 vi.stubGlobal('useGym', () => ({ slug: computed(() => 'e2e') }))
 vi.stubGlobal('usePermissions', () => ({ can: () => true }))
@@ -63,6 +65,30 @@ describe('BottomNav', () => {
         authRecord.value = null
         await nextTick()
         expect(lastTab()).toBe('routes.login')
+    })
+})
+
+describe('BottomNav sign-in tab', () => {
+    const signInTarget = () =>
+        (
+            mount(BottomNav, {
+                global: {
+                    mocks: { $t: (key: string) => key },
+                    stubs: { UNavigationMenu },
+                },
+            })
+                .getComponent(UNavigationMenu)
+                .props('items') as { to: unknown }[]
+        ).at(-1)!.to
+
+    it('remembers the page a guest came from, also when tapped again', () => {
+        expect(signInTarget()).toEqual({
+            path: '/account',
+            query: { redirect: '/e2e/routes?sort=name' },
+        })
+        route.path = '/account'
+        route.fullPath = '/account?redirect=%2Fe2e%2Froutes'
+        expect(signInTarget()).toBe('/account?redirect=%2Fe2e%2Froutes')
     })
 })
 

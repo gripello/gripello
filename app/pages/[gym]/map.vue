@@ -183,10 +183,7 @@
                             >
                                 {{ $t('ticks.logAscent') }}
                             </UButton>
-                            <RouteViewButton
-                                :route-id="selectedRoute.id"
-                                compact
-                            />
+                            <RouteViewButton :route-id="selectedRoute.id" />
                         </template>
                     </RouteCard>
                 </div>

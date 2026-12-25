@@ -2,7 +2,11 @@
     <div class="mx-auto w-full px-4" data-testid="me-page">
         <h1 class="sr-only">{{ $t('me.title') }}</h1>
 
-        <AuthGuestCta v-if="!user" redirect="/account" test-id-prefix="me" />
+        <AuthGuestCta
+            v-if="!user"
+            :redirect="safeRedirect(route.query.redirect) ?? '/account'"
+            test-id-prefix="me"
+        />
 
         <template v-else>
             <NuxtLink
@@ -221,10 +225,12 @@ import { logout as signOut } from '~/api/auth'
 import type { OwnMembership } from '~/api/account'
 import { deleteMembership } from '~/api/members'
 import type { SettingsRecord } from '~/types/models'
+import { safeRedirect } from '~/utils/nav'
 import { gymTitle } from '~/utils/gymNames'
 import { roleLabel } from '~/utils/roles'
 import { staffSections } from '~/utils/navigation'
 
+const route = useRoute()
 const { t } = useI18n()
 const {
     can,
