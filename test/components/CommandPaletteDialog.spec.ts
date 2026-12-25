@@ -2,6 +2,7 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { defineComponent, h, useTemplateRef } from 'vue'
 import CommandPaletteDialog from '~/components/layout/CommandPaletteDialog.vue'
 import type { SearchGroup } from '~/composables/useGlobalSearch'
+import type { PalettePage } from '~/utils/commandPalette'
 import { listenBeforeRouter } from '~/utils/dialogHistory'
 
 listenBeforeRouter()
@@ -49,10 +50,10 @@ beforeEach(() => {
 
 afterEach(() => vi.useRealTimers())
 
-const mountDialog = () =>
+const mountDialog = (pages: PalettePage[] = []) =>
     mount(CommandPaletteDialog, {
         attachTo: document.body,
-        props: { open: true, pages: [] },
+        props: { open: true, pages },
         global: {
             stubs: { UModal, UCommandPalette, UKbd: true, UIcon: true },
             mocks: { $t: (key: string) => key },
@@ -81,6 +82,20 @@ describe('LayoutCommandPaletteDialog', () => {
         window.dispatchEvent(new PopStateEvent('popstate', { state: null }))
 
         expect(wrapper.emitted('update:open')).toEqual([[false]])
+    })
+
+    it('tells pages with the same name apart by their section', () => {
+        const wrapper = mountDialog([
+            { to: '/a', icon: 'i', label: 'routes.competitions', group: 'x' },
+            { to: '/b', icon: 'i', label: 'routes.competitions', group: 'y' },
+        ])
+        expect(
+            palette(wrapper)
+                .props('groups')[0]
+                .items.map(
+                    (item: { description?: string }) => item.description,
+                ),
+        ).toEqual(['x', 'y'])
     })
 
     it('names the gym it searches', () => {

@@ -96,9 +96,6 @@ func (m *module) alertIssues(ctx context.Context) error {
 			if route, _ := issue.attrs["route"].(string); route != "" {
 				summary += " · " + route
 			}
-			if detail, _ := issue.attrs["error"].(string); detail != "" {
-				summary += " · " + truncate(detail, 120)
-			}
 			err := events.PublishNotify(ctx, tx, "", events.Notify{
 				Type: "platform_issue", Users: admins,
 				Params: map[string]any{"level": issue.level, "summary": summary, "count": issue.count, "new": time.Since(issue.firstSeen) < 2*alertWindow,

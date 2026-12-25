@@ -298,9 +298,6 @@
             max-width="400"
             :title="$t('inventory.instructionsTitle')"
         >
-            <p class="text-sm text-muted mb-3">
-                {{ $t('inventory.instructionsIntro') }}
-            </p>
             <ol class="instructions-list text-sm">
                 <li>{{ $t('inventory.instructionsStep1') }}</li>
                 <li>{{ $t('inventory.instructionsStep2') }}</li>
@@ -320,7 +317,6 @@
             closable
             sheet-on-mobile
             :title="$t('inventory.addManuallyTitle')"
-            :subtitle="$t('inventory.addManuallyHint')"
             data-testid="inventory-manual-dialog"
         >
             <UInput
@@ -513,6 +509,17 @@ const {
     gymId,
     onLoadError: () => (scannerError.value = t('inventory.loadError')),
 })
+
+onMounted(() =>
+    watch(
+        locationItems,
+        ([first]) => {
+            if (!scannedRouteIds.value.length)
+                sessionLocation.value ??= first?.value ?? null
+        },
+        { immediate: true },
+    ),
+)
 
 const instructionsDialog = ref(false)
 const manualDialog = ref(false)

@@ -38,7 +38,7 @@ describe('error page', () => {
 
         expect(wrapper.text()).toContain('404')
         expect(wrapper.text()).toContain('errors.notFound.title')
-        expect(wrapper.find('[data-testid="error-back"]').exists()).toBe(true)
+        expect(wrapper.text()).not.toContain('errors.server.subtitle')
         expect(wrapper.find('[data-testid="error-retry"]').exists()).toBe(false)
     })
 

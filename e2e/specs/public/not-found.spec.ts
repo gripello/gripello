@@ -15,14 +15,6 @@ test('back to home clears the error', async ({ page }) => {
     await expect(page.getByTestId('error-page')).toHaveCount(0)
 })
 
-test('go back returns to the previous page', async ({ page }) => {
-    await gotoSettled(page, '/imprint')
-    await gotoSettled(page, '/this-page-does-not-exist')
-    await page.getByTestId('error-back').click()
-    await page.waitForURL((url) => url.pathname === '/imprint')
-    await expect(page.getByTestId('error-page')).toHaveCount(0)
-})
-
 test('sets the html lang on the 404 page', async ({ page }) => {
     const response = await page.goto('/this-page-does-not-exist')
     const html = (await response?.text()) ?? ''

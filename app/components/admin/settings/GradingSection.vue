@@ -27,7 +27,6 @@
             </UFormField>
             <UFormField
                 :label="$t('settings.boulderBands')"
-                :help="$t('settings.boulderBandsHint')"
                 :ui="SETTINGS_FIELD_UI"
                 class="lg:col-span-2"
             >

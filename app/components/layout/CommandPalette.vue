@@ -18,9 +18,9 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{
-    pages: { to: string; icon: string; label: string }[]
-}>()
+import type { PalettePage } from '~/utils/commandPalette'
+
+defineProps<{ pages: PalettePage[] }>()
 
 const { getKbdKey } = useKbd()
 const open = ref(false)

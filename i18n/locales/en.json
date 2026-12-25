@@ -80,9 +80,9 @@
         "eyebrowInvalidLink": "INVALID LINK",
         "brandHeadline": {
             "login": {
-                "l1": "Manage your",
+                "l1": "Your",
                 "l2": "climbing",
-                "accent": "routes."
+                "accent": "logbook."
             },
             "reset": {
                 "l1": "Reset your",
@@ -125,7 +125,6 @@
         "showPassword": "Show password",
         "hidePassword": "Hide password",
         "myGyms": "My gyms",
-        "noGyms": "You are not on the staff of any gym.",
         "leave": "Leave",
         "leaveGym": "Leave {gym}",
         "leaveGymConfirm": "You lose your role and staff access in this gym. Your logbook stays.",
@@ -246,7 +245,9 @@
         "removed": "This route has been removed.",
         "sends": "Sends",
         "outShort": "Out",
-        "screwedShort": "Set"
+        "screwedShort": "Set",
+        "empty": "No routes yet",
+        "plannedRemovals": "Planned removals"
     },
     "dashboard": {
         "online": "{0} online"
@@ -354,9 +355,7 @@
         "archived": "Archived",
         "comment": "Comment",
         "creators": "Setters",
-        "permanent": "Permanent",
-        "permanentHelp": "Fixed features like arêtes or cracks that are never reset. Left out of age statistics.",
-        "archivedHelp": "Taken off the wall. Hidden from climbers."
+        "permanent": "Permanent"
     },
     "ratings": {
         "ratings": "Reviews",
@@ -429,7 +428,6 @@
         "storageWarning": "Scan progress could not be saved on this device. Your progress may be lost if you leave this page.",
         "showInstructions": "Show instructions",
         "instructionsTitle": "Inventory instructions",
-        "instructionsIntro": "Follow these steps to scan every route QR code.",
         "instructionsStep1": "Allow camera access and point your device at a route QR code.",
         "instructionsStep2": "Check the highlighted route details in the information bar.",
         "instructionsStep3": "When you are done, tap “Finish inventory” to archive the routes that were not found.",
@@ -451,7 +449,6 @@
         "undone": "Removed {name} from this inventory.",
         "addManually": "Add manually",
         "addManuallyTitle": "Mark a route as found",
-        "addManuallyHint": "For QR labels that are damaged or out of reach.",
         "searchRoutes": "Search routes",
         "allFound": "Every route at this location has been found.",
         "unlocatedNote": "{count} active route has no location and is not part of this inventory. | {count} active routes have no location and are not part of this inventory.",
@@ -557,7 +554,7 @@
                 "beta_approved": "Your beta video was approved",
                 "beta_rejected": "Your beta video was rejected: {reason}",
                 "wall_reset_planned": "{wall}: {count} routes come down on {date}",
-                "platform_issue": "{level}: {summary} ({count}×)",
+                "platform_issue": "Server problem, {count}×: {summary}",
                 "account_export_ready": "Your data export is ready to download",
                 "account_export_failed": "Your data export is too large to download"
             }
@@ -1016,7 +1013,6 @@
         "legalAddPerson": "Add person",
         "legalRemovePerson": "Remove person",
         "locations": "Locations",
-        "locationsIntro": "Gyms or areas where routes are set. Routes, filters and the inventory use this list.",
         "locationName": "Name",
         "locationNew": "New location",
         "locationAdd": "Add",
@@ -1035,7 +1031,6 @@
         "sections": "Settings sections",
         "branding": "Branding",
         "boulderBands": "Boulder colors",
-        "boulderBandsHint": "Shown as a color bar next to boulder grades and on printed signs. Drag the handles to move where a color ends; select a color to rename, recolor, split or remove it.",
         "bandColor": "Color",
         "bandName": "Name",
         "removeBand": "Remove color",
@@ -1106,15 +1101,12 @@
     },
     "errors": {
         "notFound": {
-            "title": "Page not found",
-            "subtitle": "The requested page could not be found.",
-            "accent": "Off route"
+            "title": "Page not found"
         },
         "offline": {
             "title": "You are offline",
             "subtitle": "Check your connection. The page reloads once you are back online."
         },
-        "eyebrow": "Error {code}",
         "goBack": "Go back",
         "retry": "Try again",
         "server": {
@@ -1148,7 +1140,6 @@
     },
     "importRoutes": {
         "title": "Confirm import",
-        "intro": "The following routes and reviews will be imported. Please check the data before confirming.",
         "confirm": "Confirm & import",
         "ratingsCount": "Reviews",
         "ratingsFor": "Reviews for {name}",
@@ -1218,7 +1209,6 @@
         "description": "Description",
         "resolutionNote": "Resolution note",
         "photo": "Photo",
-        "photoHint": "Optional — helps to find the exact spot.",
         "photoAdd": "Add a photo",
         "photoTooLarge": "The photo must be smaller than 5 MB.",
         "saved": "Task saved.",
@@ -1271,7 +1261,6 @@
         "defect": {
             "reportAction": "Report a problem",
             "dialogTitle": "Report a problem",
-            "dialogIntro": "Something wrong with this route? Let the setters know so they can fix it.",
             "alreadyReported": "Already reported",
             "whatsWrong": "What is wrong?",
             "details": "Details",
@@ -1312,8 +1301,7 @@
         "resolutionPlaceholder": "What was done?",
         "assignToMe": "Assign to me",
         "unassigned": "Unassigned",
-        "forThisRoute": "For this route",
-        "newSubtitle": "Track work for the setting team"
+        "forThisRoute": "For this route"
     },
     "audit": {
         "title": "Activity log",
@@ -1479,7 +1467,6 @@
         "attemptsInvalid": "Enter a whole number from 1 to 999.",
         "date": "Date",
         "note": "Private note",
-        "noteHint": "Only you can see this note.",
         "saved": "Ascent saved.",
         "saveError": "The ascent could not be saved.",
         "deleted": "Ascent deleted.",
@@ -1569,7 +1556,6 @@
         "unsent": "Not sent",
         "boulders": "Boulders",
         "routes": "Routes",
-        "wallHint": "Where the route sits on the gym map. Fine-tune it under Place routes.",
         "resizeList": "Resize list",
         "hideList": "Hide list",
         "showList": "Show list",
@@ -1730,7 +1716,6 @@
         "guestTitle": "Sign in to log your climbs",
         "guestIntro": "Track your sends, see what you still have to climb and rate routes.",
         "register": "Create account",
-        "profileHint": "Name, avatar, language, password",
         "staff": "Gym team",
         "info": "Info",
         "version": "Version & release notes",
@@ -3465,5 +3450,11 @@
             "title": "Discard changes?",
             "message": "Your unsaved changes will be lost."
         }
+    },
+    "gymSetup": {
+        "title": "Set up your gym",
+        "map": "Draw the gym map",
+        "info": "Add address and opening hours",
+        "done": "Done"
     }
 }

@@ -42,6 +42,12 @@
             </div>
         </header>
 
+        <OverviewGymSetup
+            v-if="gym && !loadFailed && showSetup"
+            :gym="gym"
+            :route-count="routes.length"
+        />
+
         <OverviewGymStatus v-if="gym" :gym="gym" />
 
         <LayoutLoadError v-if="loadFailed" @retry="retryLoad" />
@@ -98,14 +104,22 @@
                         <LayoutEmptyState
                             v-else
                             icon="i-lucide-star"
-                            :title="$t('overview.popularEmpty')"
+                            :title="
+                                $t(
+                                    routes.length
+                                        ? 'overview.popularEmpty'
+                                        : 'routes.empty',
+                                )
+                            "
                         />
                     </LayoutPanel>
                 </div>
 
-                <aside class="flex flex-col gap-6 max-lg:order-first">
+                <aside
+                    class="flex flex-col gap-6 empty:hidden max-lg:order-first"
+                >
                     <LayoutPanel
-                        v-if="isLoggedIn"
+                        v-if="isLoggedIn && progress.total"
                         :title="$t('overview.progressTitle')"
                         data-testid="overview-progress"
                     >
@@ -124,7 +138,7 @@
                         />
                     </LayoutPanel>
                     <AuthGuestCta
-                        v-else
+                        v-else-if="!isLoggedIn"
                         class="max-lg:hidden"
                         redirect="/logbook"
                         test-id-prefix="overview"
@@ -180,6 +194,7 @@ import type { RouteListItem } from '~/types/models'
 import { popularRoutes, sentShare, wallSummaries } from '~/utils/overview'
 import { cacheKeys } from '~/utils/realtimeCache'
 import { gymSubtitle, gymTitle } from '~/utils/gymNames'
+import { isNewGym } from '~/utils/gymSetup'
 import { listCompetitions } from '~/api/competitions'
 import { currentCompetition } from '~/utils/competitions'
 import { LEADERBOARD_REFRESH_MS } from '~/utils/leaderboard'
@@ -236,6 +251,13 @@ const routes = computed<RouteListItem[]>(() =>
 const setupNow = new Date()
 const mountedNow = useMountedNow(15 * 60_000)
 const now = computed(() => mountedNow.value ?? setupNow)
+const { can } = usePermissions()
+const showSetup = computed(
+    () =>
+        can('manage_settings') &&
+        !!gym.value &&
+        (!routes.value.length || isNewGym(gym.value.created, now.value)),
+)
 const popular = computed(() => popularRoutes(routes.value, POPULAR_LIMIT))
 const walls = computed(() =>
     wallSummaries(wallRecords.value, routes.value, now.value),

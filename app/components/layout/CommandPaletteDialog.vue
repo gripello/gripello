@@ -19,7 +19,7 @@
                 :ui="{
                     content: 'max-h-[min(65dvh,640px)]',
                     viewport: '[scrollbar-width:thin]',
-                    footer: 'px-4 py-2',
+                    footer: 'px-4 py-2 pointer-coarse:hidden',
                     empty: searching ? 'hidden' : '',
                 }"
                 data-testid="command-palette"
@@ -72,13 +72,11 @@ import {
     type SearchGroup,
     type SearchResult,
 } from '~/composables/useGlobalSearch'
-import { paletteGroups } from '~/utils/commandPalette'
+import { paletteGroups, type PalettePage } from '~/utils/commandPalette'
 import { pushDialogEntry } from '~/utils/dialogHistory'
 import { routeDotColor } from '~/utils/color'
 
-const props = defineProps<{
-    pages: { to: string; icon: string; label: string }[]
-}>()
+const props = defineProps<{ pages: PalettePage[] }>()
 
 const { t } = useI18n()
 const { search } = useGlobalSearch()
@@ -137,6 +135,7 @@ const groups = computed(() => [
             to: page.to,
             icon: page.icon,
             title: t(page.label),
+            subtitle: page.group && t(page.group),
         })),
         remoteGroups.value,
         t,

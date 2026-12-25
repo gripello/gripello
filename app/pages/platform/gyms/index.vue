@@ -183,7 +183,7 @@
             sheet-on-mobile
             closable
             data-testid="platform-gym-dialog"
-            :submit-label="t('actions.save')"
+            :submit-label="t('actions.create')"
             :submit-loading="saving"
             submit-test-id="platform-gym-submit"
             cancel-test-id="platform-gym-cancel"
