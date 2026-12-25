@@ -92,6 +92,7 @@
         },
         "eyebrowVerifyEmail": "VÉRIFICATION DE L'E-MAIL",
         "eyebrowEmailChange": "CHANGEMENT D'E-MAIL",
+        "checkEmail": "Consultez vos e-mails",
         "verifyEmail": "Vérifiez votre e-mail",
         "verifyEmailHint": "Saisissez le mot de passe de votre inscription pour confirmer l'adresse.",
         "wrongPassword": "Mot de passe incorrect",
@@ -473,7 +474,6 @@
             "verifyEmail": "Votre adresse e-mail a été confirmée. Vous pouvez maintenant vous connecter.",
             "emailChange": "Votre adresse e-mail a été modifiée. Veuillez vous reconnecter.",
             "passwordChanged": "Votre mot de passe a été défini. Vous pouvez maintenant vous connecter.",
-            "registered": "Compte créé. Confirmez votre adresse via le lien reçu par e-mail, puis connectez-vous.",
             "verificationSent": "Si un compte non confirmé existe, un nouveau lien de confirmation vous a été envoyé.",
             "archived": "Voie archivée."
         },
@@ -491,7 +491,6 @@
             "emailChange": "Ce lien de modification d’e-mail n’est pas valide ou a expiré.",
             "resetLinkInvalid": "Ce lien de réinitialisation du mot de passe n’est pas valide ou a expiré. Demandez-en un nouveau depuis la page de connexion.",
             "captcha": "La vérification anti-spam a échoué. Veuillez réessayer.",
-            "verificationMail": "Votre compte a été créé, mais l’e-mail de confirmation n’a pas pu être envoyé. Demandez-en un nouveau depuis la page de connexion.",
             "account_suspended": "Ce compte est suspendu.",
             "account_locked": "Trop de tentatives échouées. Réessaie dans 15 minutes.",
             "mfa_expired": "La connexion a pris trop de temps. Reconnecte-toi."

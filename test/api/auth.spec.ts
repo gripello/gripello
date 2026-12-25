@@ -155,19 +155,26 @@ describe('register', () => {
             passwordConfirm: 'pw',
             language: 'de',
         }
-        const result = await register(input, { 'X-Cap-Token': 'cap' })
+        await register(input, { 'X-Cap-Token': 'cap' })
         const sent = api.request()
         expect(sent.url).toBe('/api/auth/register')
         expect(sent.body).toEqual(input)
         expect(sent.headers.get('X-Cap-Token')).toBe('cap')
-        expect(result).toEqual({ verificationSent: true })
     })
 })
 
 describe('verification request', () => {
-    it('sends the captcha header', async () => {
-        await requestVerification('a@b.c', { 'X-Cap-Token': 'cap' })
+    it('sends the captcha header and the return path', async () => {
+        await requestVerification(
+            'a@b.c',
+            { 'X-Cap-Token': 'cap' },
+            '/nord/route?id=r1',
+        )
         expect(api.request().headers.get('X-Cap-Token')).toBe('cap')
+        expect(api.request().body).toEqual({
+            email: 'a@b.c',
+            redirect: '/nord/route?id=r1',
+        })
     })
 })
 

@@ -338,6 +338,42 @@
                     </UButton>
                 </UForm>
 
+                <div
+                    v-else-if="view === 'checkEmail'"
+                    key="checkEmail"
+                    class="flex flex-col gap-3"
+                    data-testid="check-email"
+                >
+                    <UIcon
+                        name="i-lucide-mail-check"
+                        class="mx-auto my-6 size-16 text-success"
+                    />
+                    <UButton
+                        color="primary"
+                        block
+                        size="xl"
+                        class="font-semibold"
+                        data-testid="check-email-login"
+                        @click="returnToLogin"
+                    >
+                        {{ $t('account.login') }}
+                    </UButton>
+                    <UButton
+                        color="neutral"
+                        variant="ghost"
+                        block
+                        size="xl"
+                        :disabled="loading"
+                        data-testid="check-email-resend"
+                        @click="resendFromCheckEmail"
+                    >
+                        <CaptchaLoader v-if="loading" />
+                        <template v-else>{{
+                            $t('account.resendVerification')
+                        }}</template>
+                    </UButton>
+                </div>
+
                 <AuthTwoFactorStep
                     v-else-if="view === 'twoFactor'"
                     key="twoFactor"
@@ -363,7 +399,8 @@ import {
     validateRules,
     validUsername,
 } from '~/utils/validation'
-import { loginRedirect, staffLandingPath } from '~/utils/nav'
+import { loginRedirect } from '~/utils/nav'
+import { useLoginLanding } from '~/composables/useLoginLanding'
 import { isPasskeyCancel } from '~/utils/webauthn'
 import {
     AUTH_ERROR_KEYS,
@@ -401,13 +438,7 @@ const { capHeaders } = useCapToken()
 const route = useRoute()
 const router = useRouter()
 const requestedRedirect = loginRedirect(route.query.redirect, route.hash)
-const { memberships, ensureLoaded } = usePermissions()
-
-async function afterLoginPath() {
-    if (requestedRedirect) return requestedRedirect
-    await ensureLoaded()
-    return staffLandingPath(memberships.value)
-}
+const afterLoginPath = useLoginLanding(requestedRedirect)
 
 definePageMeta({ layout: 'blank', auth: false })
 
@@ -449,6 +480,11 @@ function openView(next: AuthView) {
     void router.push({ query: authViewQuery(route.query, next) })
 }
 
+function showCheckEmail(email: string) {
+    sentTo.value = email
+    void router.replace({ query: authViewQuery(route.query, 'checkEmail') })
+}
+
 function returnToLogin() {
     if (window.history.state?.back === loginUrl.value) return router.back()
     void router.replace(loginUrl.value)
@@ -458,6 +494,7 @@ const loading = ref(typeof oauth2Ticket === 'string' && !!oauth2Ticket)
 const identity = ref('')
 const password = ref('')
 const resetEmail = ref<string>(auth.currentUser()?.email ?? '')
+const sentTo = ref('')
 const registerFirstname = ref('')
 const registerLastname = ref('')
 const registerUsername = ref('')
@@ -511,6 +548,7 @@ const viewEyebrow = computed(
             requestReset: t('account.eyebrowAccountRecovery'),
             register: t('account.eyebrowRegister'),
             resendVerification: t('account.eyebrowVerifyEmail'),
+            checkEmail: t('account.eyebrowVerifyEmail'),
             twoFactor: t('account.eyebrowWelcomeBack'),
         })[view.value] ?? '',
 )
@@ -521,6 +559,7 @@ const viewTitle = computed(
             requestReset: t('account.reset_password'),
             register: t('account.createAccount'),
             resendVerification: t('account.resendVerification'),
+            checkEmail: t('account.checkEmail'),
             twoFactor: {
                 totp: t('account.twoFactor.titleCode'),
                 passkey: t('account.twoFactor.titlePasskey'),
@@ -535,6 +574,7 @@ const viewSubtitle = computed(
             requestReset: t('account.reset_hint'),
             register: t('account.register_hint'),
             resendVerification: t('account.reset_hint'),
+            checkEmail: sentTo.value,
             twoFactor: identity.value,
         })[view.value] ?? '',
 )
@@ -760,18 +800,28 @@ function submitEmailRequest() {
         : submitResendVerification()
 }
 
+function resendFromCheckEmail() {
+    return sentTo.value
+        ? resendVerification(sentTo.value)
+        : openView('resendVerification')
+}
+
 async function submitResendVerification() {
-    if (!(await validate(resetForm))) return
+    if (await validate(resetForm)) await resendVerification(resetEmail.value)
+}
+
+async function resendVerification(email: string) {
     loading.value = true
     try {
         await requestVerification(
-            resetEmail.value,
+            email,
             await capHeaders('verification'),
+            requestedRedirect,
         )
         notify(t('notifications.success.verificationSent'))
         unverified.value = false
-        returnToLogin()
         resetEmail.value = ''
+        showCheckEmail(email)
     } catch (err) {
         notifyError(resolveAuthError(err))
     } finally {
@@ -813,7 +863,7 @@ async function submitRegister() {
     if (!registerPasswordValid.value || !(await validate(registerForm))) return
     loading.value = true
     try {
-        const { verificationSent } = await register(
+        await register(
             {
                 firstname: registerFirstname.value,
                 name: registerLastname.value,
@@ -822,14 +872,13 @@ async function submitRegister() {
                 password: registerPassword.value,
                 passwordConfirm: registerPasswordConfirm.value,
                 language: locale.value,
+                redirect: requestedRedirect || undefined,
             },
             await capHeaders('register'),
         )
-        if (verificationSent) notify(t('notifications.success.registered'))
-        else notifyError(t('notifications.error.verificationMail'))
         identity.value = registerUsername.value
         registerPassword.value = registerPasswordConfirm.value = ''
-        returnToLogin()
+        showCheckEmail(registerEmail.value)
     } catch (err) {
         const fieldError = registerFieldError(err)
         if (fieldError) registerForm.value?.setErrors([fieldError])

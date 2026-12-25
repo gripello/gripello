@@ -43,6 +43,13 @@ const nativeAppScheme = "app.gripello:"
 // safeRedirect allows same-origin paths only; "//host" and "/\host" would leave the site.
 var safeRedirect = regexp.MustCompile(`^/[^/\\]`)
 
+func redirectPath(path string) string {
+	if len(path) > redirectMax || !safeRedirect.MatchString(path) {
+		return ""
+	}
+	return path
+}
+
 type providerConfig struct {
 	Provider     string
 	Enabled      bool
@@ -230,16 +237,13 @@ func (m *module) oauth2Start(w http.ResponseWriter, r *http.Request) error {
 		}
 		linkUser = p.UserID
 	}
-	if !safeRedirect.MatchString(body.Redirect) {
-		body.Redirect = ""
-	}
 	cfg, _, err := m.oauth2Config(ctx, c)
 	if err != nil {
 		slog.ErrorContext(r.Context(), "authn: OAuth2 provider unavailable", "provider", c.Provider, "error", err)
 		return httpx.NewError(http.StatusBadGateway, "The sign-in provider is not reachable.")
 	}
 	flow := ids.Secret(32)
-	state := oauthState{Verifier: oauth2.GenerateVerifier(), Nonce: ids.Secret(32), FlowHash: ids.Hash(flow), Redirect: body.Redirect, Link: body.Link,
+	state := oauthState{Verifier: oauth2.GenerateVerifier(), Nonce: ids.Secret(32), FlowHash: ids.Hash(flow), Redirect: redirectPath(body.Redirect), Link: body.Link,
 		Reauth: body.Reauth, SessionOnly: body.Persistent != nil && !*body.Persistent, Native: body.Native}
 	data, _ := json.Marshal(state)
 	stateID, err := insertChallenge(ctx, m.db, "oauth2_state", linkUser, c.Provider, data)

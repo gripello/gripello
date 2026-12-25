@@ -92,6 +92,7 @@
         },
         "eyebrowVerifyEmail": "E-MAIL-BESTÄTIGUNG",
         "eyebrowEmailChange": "E-MAIL-ÄNDERUNG",
+        "checkEmail": "Schau in dein Postfach",
         "verifyEmail": "E-Mail-Adresse bestätigen",
         "verifyEmailHint": "Gib das Passwort deiner Anmeldung ein, um die Adresse zu bestätigen.",
         "wrongPassword": "Falsches Passwort",
@@ -473,7 +474,6 @@
             "verifyEmail": "Deine E-Mail-Adresse wurde bestätigt. Du kannst dich jetzt anmelden.",
             "emailChange": "Deine E-Mail-Adresse wurde geändert. Bitte melde dich erneut an.",
             "passwordChanged": "Dein Passwort wurde gesetzt. Du kannst dich jetzt anmelden.",
-            "registered": "Konto erstellt. Bestätige deine E-Mail-Adresse über den Link in deinem Postfach und melde dich dann an.",
             "verificationSent": "Falls ein unbestätigtes Konto existiert, ist ein neuer Bestätigungslink unterwegs.",
             "archived": "Route archiviert."
         },
@@ -491,7 +491,6 @@
             "emailChange": "Dieser Link zur E-Mail-Änderung ist ungültig oder abgelaufen.",
             "resetLinkInvalid": "Dieser Link zum Zurücksetzen des Passworts ist ungültig oder abgelaufen. Fordere auf der Anmeldeseite einen neuen an.",
             "captcha": "Die Spam-Prüfung ist fehlgeschlagen. Bitte versuche es erneut.",
-            "verificationMail": "Dein Konto wurde erstellt, aber die Bestätigungs-E-Mail konnte nicht gesendet werden. Fordere auf der Anmeldeseite eine neue an.",
             "account_suspended": "Dieses Konto ist gesperrt.",
             "account_locked": "Zu viele Fehlversuche. Versuche es in 15 Minuten erneut.",
             "mfa_expired": "Die Anmeldung hat zu lange gedauert. Bitte melde dich erneut an."

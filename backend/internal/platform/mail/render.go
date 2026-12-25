@@ -5,6 +5,7 @@ import (
 	"context"
 	"embed"
 	htmltemplate "html/template"
+	"net/url"
 	"slices"
 	"strings"
 	texttemplate "text/template"
@@ -84,8 +85,12 @@ type view struct {
 	FooterLinks []link
 }
 
-func Verification(name, token string) Content {
-	return Content{Key: "verification", Name: name, Action: "/auth/confirm-verification/" + token}
+func Verification(name, token, redirect string) Content {
+	action := "/auth/confirm-verification/" + token
+	if redirect != "" {
+		action += "?redirect=" + url.QueryEscape(redirect)
+	}
+	return Content{Key: "verification", Name: name, Action: action}
 }
 
 func PasswordReset(name, token string) Content {

@@ -1,9 +1,14 @@
 import { test, expect } from '../../support/fixtures'
 import { gotoSettled } from '../../support/nav'
 
-test('confirms a verification token and offers sign-in', async ({ page }) => {
+test('offers sign-in after verifying an account with a second factor', async ({
+    page,
+}) => {
     await page.route('**/api/auth/verification/confirm', (route) =>
-        route.fulfill({ status: 204, body: '' }),
+        route.fulfill({
+            status: 401,
+            json: { mfaId: 'pending', methods: ['totp'] },
+        }),
     )
 
     await gotoSettled(page, '/auth/confirm-verification/looks-like-a-token')

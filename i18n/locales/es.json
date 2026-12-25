@@ -92,6 +92,7 @@
         },
         "eyebrowVerifyEmail": "VERIFICACIÓN DEL CORREO",
         "eyebrowEmailChange": "CAMBIO DE CORREO",
+        "checkEmail": "Revisa tu correo",
         "verifyEmail": "Verifica tu correo electrónico",
         "verifyEmailHint": "Introduce la contraseña de tu registro para confirmar la dirección.",
         "wrongPassword": "Contraseña incorrecta",
@@ -473,7 +474,6 @@
             "verifyEmail": "Tu dirección de correo se ha verificado. Ya puedes iniciar sesión.",
             "emailChange": "Tu dirección de correo se ha cambiado. Vuelve a iniciar sesión.",
             "passwordChanged": "Tu contraseña se ha establecido. Ya puedes iniciar sesión.",
-            "registered": "Cuenta creada. Verifica tu dirección con el enlace que te hemos enviado por correo y después inicia sesión.",
             "verificationSent": "Si existe una cuenta sin verificar, te hemos enviado un nuevo enlace de verificación.",
             "archived": "Vía archivada."
         },
@@ -491,7 +491,6 @@
             "emailChange": "Este enlace para cambiar el correo no es válido o ha caducado.",
             "resetLinkInvalid": "Este enlace para restablecer la contraseña no es válido o ha caducado. Solicita uno nuevo en la página de inicio de sesión.",
             "captcha": "La comprobación antispam ha fallado. Inténtalo de nuevo.",
-            "verificationMail": "Tu cuenta se ha creado, pero no se pudo enviar el correo de verificación. Solicita uno nuevo en la página de inicio de sesión.",
             "account_suspended": "Esta cuenta está suspendida.",
             "account_locked": "Demasiados intentos fallidos. Vuelve a intentarlo en 15 minutos.",
             "mfa_expired": "El inicio de sesión tardó demasiado. Vuelve a iniciar sesión."

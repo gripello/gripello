@@ -66,14 +66,14 @@ test(
 )
 
 test(
-    'a climber signs up, verifies the email and signs in',
+    'a climber signs up, verifies the email and lands signed in where they started',
     { tag: '@global' },
     async ({ page, api, testPrefix }) => {
         await setRegistration(api, true)
         const email = mailbox(testPrefix, 'signup')
         const username = `${testPrefix}signup`.replace(/-/g, '')
 
-        await gotoSettled(page, '/auth/login')
+        await gotoSettled(page, '/auth/login?redirect=%2Fe2e%2Froutes')
         await page.getByTestId('login-goto-register').click()
         await page.getByTestId('register-firstname').fill('Jane')
         await page.getByTestId('register-lastname').fill('Doe')
@@ -88,7 +88,8 @@ test(
         )
         await page.getByTestId('register-submit').click()
         expect((await signup).ok()).toBe(true)
-        await expect(page.getByTestId('login-form')).toBeVisible()
+        await expect(page.getByTestId('check-email')).toBeVisible()
+        await expect(page.getByTestId('auth-subtitle')).toHaveText(email)
 
         const created = await platformUser(api, email)
         expect(created?.verified).toBe(false)
@@ -99,11 +100,9 @@ test(
         await gotoSettled(page, linkPath(mail, VERIFY_LINK))
         await page.getByTestId('verify-password').fill(PASSWORD)
         await page.getByTestId('verify-submit').click()
-        await expect(page.getByTestId('verify-done')).toBeVisible()
-
-        await gotoSettled(page, '/auth/login')
-        await signIn(page, email)
-        await page.waitForURL((url) => !url.pathname.startsWith('/auth/login'))
+        await page.waitForURL((url) => url.pathname === '/e2e/routes')
+        await gotoSettled(page, '/logbook')
+        await expect(page).toHaveURL(/\/logbook$/)
     },
 )
 
@@ -121,12 +120,12 @@ test(
         await page.getByTestId('login-resend-verification').click()
         await expect(page.getByTestId('reset-email')).toHaveValue(email)
         await page.getByTestId('reset-submit').click()
-        await expect(page.getByTestId('login-form')).toBeVisible()
+        await expect(page.getByTestId('check-email')).toBeVisible()
 
         const mail = await waitForMail(page, email, { subject: /verify/i })
         await gotoSettled(page, linkPath(mail, VERIFY_LINK))
         await page.getByTestId('verify-password').fill(password)
         await page.getByTestId('verify-submit').click()
-        await expect(page.getByTestId('verify-done')).toBeVisible()
+        await page.waitForURL((url) => !url.pathname.startsWith('/auth/'))
     },
 )

@@ -54,8 +54,14 @@ import type { Form } from '@nuxt/ui'
 import { required, validateRules } from '~/utils/validation'
 import { needsPasswordFirst } from '~/utils/reauth'
 import { apiFieldErrors, fieldErrorCode } from '~/utils/fieldErrors'
-import { throttledErrorKey } from '~/utils/authErrors'
-import { confirmVerification } from '~/api/auth'
+import {
+    AUTH_ERROR_KEYS,
+    authErrorKind,
+    throttledErrorKey,
+} from '~/utils/authErrors'
+import { safeRedirect } from '~/utils/nav'
+import { useLoginLanding } from '~/composables/useLoginLanding'
+import { confirmVerification, mfaRequired } from '~/api/auth'
 
 defineOptions({ name: 'ConfirmVerificationPage' })
 definePageMeta({ layout: 'blank', auth: false })
@@ -75,10 +81,22 @@ async function validateAndSubmit(submit: () => Promise<void>) {
     if ((await form.value?.validate({ silent: true })) !== false) await submit()
 }
 
-const verify = (token: string) => confirmVerification(token, password.value)
+const landingPath = useLoginLanding(safeRedirect(useRoute().query.redirect))
+
+async function verify(token: string) {
+    try {
+        await confirmVerification(token, password.value)
+    } catch (error) {
+        if (mfaRequired(error)) return
+        throw error
+    }
+    await navigateTo(await landingPath(), { replace: true })
+}
 
 function passwordError(error: unknown) {
     if (needsPasswordFirst(error)) return t('account.passwordRequired')
+    if (authErrorKind(error) === 'suspended')
+        return t(AUTH_ERROR_KEYS.suspended)
     const throttled = throttledErrorKey(error)
     if (throttled) return t(throttled)
     if (fieldErrorCode(error, 'password')) return t('account.wrongPassword')

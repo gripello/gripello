@@ -92,6 +92,7 @@
         },
         "eyebrowVerifyEmail": "E-MAILVERIFICATIE",
         "eyebrowEmailChange": "E-MAIL WIJZIGEN",
+        "checkEmail": "Controleer je e-mail",
         "verifyEmail": "Bevestig je e-mailadres",
         "verifyEmailHint": "Voer het wachtwoord van je aanmelding in om je adres te bevestigen.",
         "wrongPassword": "Verkeerd wachtwoord",
@@ -473,7 +474,6 @@
             "verifyEmail": "Je e-mailadres is bevestigd. Je kunt nu inloggen.",
             "emailChange": "Je e-mailadres is gewijzigd. Log opnieuw in.",
             "passwordChanged": "Je wachtwoord is ingesteld. Je kunt nu inloggen.",
-            "registered": "Account aangemaakt. Bevestig je e-mailadres via de link in je inbox en log daarna in.",
             "verificationSent": "Als er een onbevestigd account bestaat, is er een nieuwe bevestigingslink onderweg.",
             "archived": "Route gearchiveerd."
         },
@@ -491,7 +491,6 @@
             "emailChange": "Deze link om je e-mailadres te wijzigen is ongeldig of verlopen.",
             "resetLinkInvalid": "Deze link om je wachtwoord te resetten is ongeldig of verlopen. Vraag op de inlogpagina een nieuwe aan.",
             "captcha": "De spamcontrole is mislukt. Probeer het opnieuw.",
-            "verificationMail": "Je account is aangemaakt, maar de bevestigingsmail kon niet worden verstuurd. Vraag op de inlogpagina een nieuwe aan.",
             "account_suspended": "Dit account is geschorst.",
             "account_locked": "Te veel mislukte pogingen. Probeer het over 15 minuten opnieuw.",
             "mfa_expired": "Het inloggen duurde te lang. Log opnieuw in."
