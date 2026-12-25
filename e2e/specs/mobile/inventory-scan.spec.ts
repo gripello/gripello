@@ -79,9 +79,8 @@ test('archives only the checked routes at the scanned location', async ({
     expect(await isArchived(adminApi, hallB[0]!.id)).toBe(false)
 })
 
-test('requires a location before scanning can start', async ({
+test('starts with a location selected so scanning can begin at once', async ({
     adminPage: page,
-    workerLocation,
 }) => {
     await gotoSettled(page, '/manage/inventory')
     await page.evaluate(() => {
@@ -90,8 +89,6 @@ test('requires a location before scanning can start', async ({
     })
     await gotoSettled(page, '/manage/inventory')
 
-    await expect(page.getByTestId('inventory-start')).toBeDisabled()
-    await page.getByTestId(`inventory-location-${workerLocation.name}`).click()
     await expect(page.getByTestId('inventory-start')).toBeEnabled()
 })
 
