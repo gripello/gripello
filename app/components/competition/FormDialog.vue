@@ -11,7 +11,7 @@
         scrollable
         sheet-on-mobile
         data-testid="competition-form-dialog"
-        :submit-label="$t('actions.save')"
+        :submit-label="$t(competition ? 'actions.save' : 'actions.create')"
         submit-icon="i-lucide-check"
         :submit-loading="pending"
         submit-test-id="competition-form-save"

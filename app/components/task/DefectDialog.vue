@@ -14,10 +14,6 @@
         cancel-test-id="task-defect-cancel"
         @submit="submit"
     >
-        <p class="text-sm text-muted mb-4">
-            {{ $t('tasks.defect.dialogIntro') }}
-        </p>
-
         <UAlert
             v-if="openDefects.length"
             color="warning"
@@ -58,7 +54,7 @@
             />
         </UFormField>
 
-        <UFormField :label="$t('tasks.photo')" :help="$t('tasks.photoHint')">
+        <UFormField :label="$t('tasks.photo')">
             <UFileUpload
                 v-model="photo"
                 accept="image/jpeg,image/png,image/webp"

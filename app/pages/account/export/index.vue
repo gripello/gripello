@@ -1,7 +1,7 @@
 <template>
     <LayoutAuthLayout
         :loading="loading"
-        :eyebrow="$t('account.exportData')"
+        :eyebrow="data ? $t('account.exportData') : undefined"
         :title="title"
         :subtitle="subtitle"
         :heading-key="status"
@@ -65,13 +65,14 @@ const loading = computed(
 )
 
 const status = computed(() => data.value?.status ?? 'none')
-const title = computed(
-    () =>
-        ({
-            ready: t('account.exportReady'),
-            too_large: t('account.exportTooLarge'),
-            none: t('account.exportNone'),
-        })[status.value],
+const title = computed(() =>
+    data.value
+        ? {
+              ready: t('account.exportReady'),
+              too_large: t('account.exportTooLarge'),
+              none: t('account.exportNone'),
+          }[data.value.status]
+        : t('account.exportData'),
 )
 const subtitle = computed(
     () =>

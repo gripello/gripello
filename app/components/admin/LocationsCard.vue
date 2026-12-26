@@ -1,7 +1,6 @@
 <template>
     <LayoutPanel
         :title="$t('settings.locations')"
-        :subtitle="$t('settings.locationsIntro')"
         data-testid="settings-locations"
     >
         <div class="location-list">

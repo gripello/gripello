@@ -23,6 +23,7 @@ export interface RouteQuery {
     grade?: string[]
     q?: string
     since?: Date | string
+    removal?: 'planned'
     ids?: string[]
     include?: RouteInclude[]
     sort?: string
@@ -69,6 +70,7 @@ function routeParams(query: RouteQuery) {
         grade: query.grade,
         q: query.q || undefined,
         since: since || undefined,
+        removal: query.removal,
         ids: query.ids?.join(','),
         include: query.include?.length ? query.include.join(',') : undefined,
         sort: query.sort || undefined,
