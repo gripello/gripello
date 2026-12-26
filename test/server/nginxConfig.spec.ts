@@ -22,6 +22,12 @@ describe('docker nginx config', () => {
         )
     })
 
+    it('runs a fixed number of workers instead of one per core of the host', () => {
+        expect(readFileSync('.docker/nginx.conf', 'utf8')).toMatch(
+            /^worker_processes 2;$/m,
+        )
+    })
+
     it('lets every worker hold its connections and their upstream sockets', () => {
         const config = readFileSync('.docker/nginx.conf', 'utf8')
         const connections = Number(
