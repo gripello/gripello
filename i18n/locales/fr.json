@@ -80,8 +80,8 @@
         "eyebrowInvalidLink": "LIEN INVALIDE",
         "brandHeadline": {
             "login": {
-                "l1": "Gérez vos",
-                "l2": "voies",
+                "l1": "Votre",
+                "l2": "carnet",
                 "accent": "d'escalade."
             },
             "reset": {
@@ -125,7 +125,6 @@
         "showPassword": "Afficher le mot de passe",
         "hidePassword": "Masquer le mot de passe",
         "myGyms": "Mes salles",
-        "noGyms": "Vous ne faites partie de l'équipe d'aucune salle.",
         "leave": "Quitter",
         "leaveGym": "Quitter {gym}",
         "leaveGymConfirm": "Vous perdez votre rôle et votre accès d'équipe dans cette salle. Votre carnet est conservé.",
@@ -246,7 +245,9 @@
         "removed": "Cette voie a été supprimée.",
         "sends": "Réussites",
         "outShort": "Démontée",
-        "screwedShort": "Ouverte"
+        "screwedShort": "Ouverte",
+        "empty": "Aucune voie pour l'instant",
+        "plannedRemovals": "Retraits prévus"
     },
     "dashboard": {
         "online": "{0} en ligne"
@@ -354,9 +355,7 @@
         "archived": "Archivée",
         "comment": "Commentaire",
         "creators": "Ouvreurs",
-        "permanent": "Permanente",
-        "permanentHelp": "Structures fixes comme arêtes ou fissures jamais rééquipées. Exclues des statistiques d'âge.",
-        "archivedHelp": "Retirée du mur. Masquée pour les grimpeurs."
+        "permanent": "Permanente"
     },
     "ratings": {
         "ratings": "Avis",
@@ -429,7 +428,6 @@
         "storageWarning": "La progression du scan n’a pas pu être enregistrée sur cet appareil. Elle risque d’être perdue si vous quittez cette page.",
         "showInstructions": "Afficher les instructions",
         "instructionsTitle": "Instructions d’inventaire",
-        "instructionsIntro": "Suivez ces étapes pour scanner le code QR de chaque voie.",
         "instructionsStep1": "Autorisez l’accès à la caméra et pointez votre appareil vers le code QR d’une voie.",
         "instructionsStep2": "Vérifiez les informations de la voie mises en évidence dans la barre d’informations.",
         "instructionsStep3": "Quand vous avez terminé, appuyez sur « Terminer l’inventaire » pour archiver les voies non trouvées.",
@@ -451,7 +449,6 @@
         "undone": "{name} retirée de cet inventaire.",
         "addManually": "Ajouter manuellement",
         "addManuallyTitle": "Marquer une voie comme trouvée",
-        "addManuallyHint": "Pour les étiquettes QR abîmées ou hors de portée.",
         "searchRoutes": "Rechercher des voies",
         "allFound": "Toutes les voies de ce site ont été trouvées.",
         "unlocatedNote": "{count} voie active n’a pas de site et ne fait pas partie de cet inventaire. | {count} voies actives n’ont pas de site et ne font pas partie de cet inventaire.",
@@ -557,7 +554,7 @@
                 "beta_approved": "Ta vidéo bêta a été approuvée",
                 "beta_rejected": "Ta vidéo bêta a été refusée : {reason}",
                 "wall_reset_planned": "{wall} : {count} voies démontées le {date}",
-                "platform_issue": "{level} : {summary} ({count}×)",
+                "platform_issue": "Problème serveur, {count}× : {summary}",
                 "account_export_ready": "Votre export de données est prêt à être téléchargé",
                 "account_export_failed": "Votre export de données est trop volumineux pour être téléchargé"
             }
@@ -1016,7 +1013,6 @@
         "legalAddPerson": "Ajouter une personne",
         "legalRemovePerson": "Retirer la personne",
         "locations": "Sites",
-        "locationsIntro": "Salles ou espaces où des voies sont ouvertes. Les voies, les filtres et l’inventaire utilisent cette liste.",
         "locationName": "Nom",
         "locationNew": "Nouveau site",
         "locationAdd": "Ajouter",
@@ -1035,7 +1031,6 @@
         "sections": "Sections des paramètres",
         "branding": "Identité visuelle",
         "boulderBands": "Couleurs des blocs",
-        "boulderBandsHint": "Affiché sous forme de barre de couleur à côté des cotations de bloc et sur les étiquettes imprimées. Faites glisser les poignées pour définir où une couleur se termine ; sélectionnez une couleur pour la renommer, la recolorer, la scinder ou la supprimer.",
         "bandColor": "Couleur",
         "bandName": "Nom",
         "removeBand": "Supprimer la couleur",
@@ -1106,15 +1101,12 @@
     },
     "errors": {
         "notFound": {
-            "title": "Page introuvable",
-            "subtitle": "La page demandée est introuvable.",
-            "accent": "Hors piste"
+            "title": "Page introuvable"
         },
         "offline": {
             "title": "Vous êtes hors ligne",
             "subtitle": "Vérifiez votre connexion. La page se recharge dès que vous êtes de nouveau en ligne."
         },
-        "eyebrow": "Erreur {code}",
         "goBack": "Retour",
         "retry": "Réessayer",
         "server": {
@@ -1148,7 +1140,6 @@
     },
     "importRoutes": {
         "title": "Confirmer l’import",
-        "intro": "Les voies et avis suivants vont être importés. Vérifiez les données avant de confirmer.",
         "confirm": "Confirmer et importer",
         "ratingsCount": "Avis",
         "ratingsFor": "Avis pour {name}",
@@ -1218,7 +1209,6 @@
         "description": "Description",
         "resolutionNote": "Note de résolution",
         "photo": "Photo",
-        "photoHint": "Facultatif — aide à trouver l'endroit exact.",
         "photoAdd": "Ajouter une photo",
         "photoTooLarge": "La photo doit faire moins de 5 MB.",
         "saved": "Tâche enregistrée.",
@@ -1271,7 +1261,6 @@
         "defect": {
             "reportAction": "Signaler un problème",
             "dialogTitle": "Signaler un problème",
-            "dialogIntro": "Un souci avec cette voie ? Prévenez les ouvreurs pour qu'ils puissent le corriger.",
             "alreadyReported": "Déjà signalé",
             "whatsWrong": "Quel est le problème ?",
             "details": "Détails",
@@ -1312,8 +1301,7 @@
         "resolutionPlaceholder": "Qu'est-ce qui a été fait ?",
         "assignToMe": "M'attribuer",
         "unassigned": "Non attribuée",
-        "forThisRoute": "Pour cette voie",
-        "newSubtitle": "Suivre le travail de l'équipe d'ouverture"
+        "forThisRoute": "Pour cette voie"
     },
     "audit": {
         "title": "Journal d'activité",
@@ -1479,7 +1467,6 @@
         "attemptsInvalid": "Saisissez un nombre entier de 1 à 999.",
         "date": "Date",
         "note": "Note privée",
-        "noteHint": "Vous seul voyez cette note.",
         "saved": "Réussite enregistrée.",
         "saveError": "La réussite n'a pas pu être enregistrée.",
         "deleted": "Réussite supprimée.",
@@ -1569,7 +1556,6 @@
         "unsent": "Pas encore réussies",
         "boulders": "Blocs",
         "routes": "Voies",
-        "wallHint": "Emplacement de la voie sur le plan de la salle. Ajustez-le dans « Placer les voies ».",
         "resizeList": "Redimensionner la liste",
         "hideList": "Masquer la liste",
         "showList": "Afficher la liste",
@@ -1730,7 +1716,6 @@
         "guestTitle": "Connectez-vous pour enregistrer vos réussites",
         "guestIntro": "Suivez vos réussites, voyez ce qu'il vous reste à grimper et donnez votre avis sur les voies.",
         "register": "Créer un compte",
-        "profileHint": "Nom, avatar, langue, mot de passe",
         "staff": "Équipe de la salle",
         "info": "Infos",
         "version": "Version et nouveautés",
@@ -3465,5 +3450,11 @@
             "title": "Abandonner les modifications ?",
             "message": "Vos modifications non enregistrées seront perdues."
         }
+    },
+    "gymSetup": {
+        "title": "Configurer votre salle",
+        "map": "Dessiner le plan de la salle",
+        "info": "Ajouter l'adresse et les horaires",
+        "done": "Terminé"
     }
 }

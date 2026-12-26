@@ -152,6 +152,7 @@
 import type { DropdownMenuItem } from '@nuxt/ui'
 import { navContext, sectionTabs, visibleNavItems } from '~/utils/navigation'
 import { gymTitle } from '~/utils/gymNames'
+import type { PalettePage } from '~/utils/commandPalette'
 
 const props = defineProps<{ loggedIn: boolean }>()
 
@@ -207,11 +208,9 @@ const { open: sidebarOpen, toggle: toggleSidebar } = useSidebar()
 const paletteLinks = computed(() =>
     visibleNavItems(can, props.loggedIn, slug.value).flatMap(
         (item) =>
-            (item.children ?? [item]) as {
-                to: string
-                icon: string
-                label: string
-            }[],
+            (item.children?.map((link) => ({ ...link, group: item.label })) ?? [
+                item,
+            ]) as PalettePage[],
     ),
 )
 

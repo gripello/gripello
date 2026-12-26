@@ -759,7 +759,7 @@ func TestBrowserErrorsAlertOnlyAsABurstAcrossClimbers(t *testing.T) {
 	}
 	rows, _ := f.app.DB.Query(ctx, `SELECT payload->'params'->>'summary' FROM events WHERE topic = 'notify' AND payload->>'type' = 'platform_issue'`)
 	summaries, _ := pgx.CollectRows(rows, pgx.RowTo[string])
-	if len(summaries) != 1 || !strings.Contains(summaries[0], "x is undefined") {
+	if len(summaries) != 1 || summaries[0] != "client error · /:gym/map" {
 		t.Errorf("alerts = %v, want only the burst seen by three climbers", summaries)
 	}
 }

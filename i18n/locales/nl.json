@@ -80,9 +80,9 @@
         "eyebrowInvalidLink": "ONGELDIGE LINK",
         "brandHeadline": {
             "login": {
-                "l1": "Beheer je",
+                "l1": "Je",
                 "l2": "klim-",
-                "accent": "routes."
+                "accent": "logboek."
             },
             "reset": {
                 "l1": "Herstel je",
@@ -125,7 +125,6 @@
         "showPassword": "Wachtwoord tonen",
         "hidePassword": "Wachtwoord verbergen",
         "myGyms": "Mijn hallen",
-        "noGyms": "Je maakt geen deel uit van het team van een hal.",
         "leave": "Verlaten",
         "leaveGym": "{gym} verlaten",
         "leaveGymConfirm": "Je verliest je rol en teamtoegang in deze hal. Je logboek blijft bewaard.",
@@ -246,7 +245,9 @@
         "removed": "Deze route is verwijderd.",
         "sends": "Beklimmingen",
         "outShort": "Eruit",
-        "screwedShort": "Geschroefd"
+        "screwedShort": "Geschroefd",
+        "empty": "Nog geen routes",
+        "plannedRemovals": "Geplande verwijderingen"
     },
     "dashboard": {
         "online": "{0} online"
@@ -354,9 +355,7 @@
         "archived": "Gearchiveerd",
         "comment": "Opmerking",
         "creators": "Routebouwers",
-        "permanent": "Permanent",
-        "permanentHelp": "Vaste structuren zoals randen of scheuren die nooit worden omgebouwd. Tellen niet mee in leeftijdsstatistieken.",
-        "archivedHelp": "Van de wand gehaald. Verborgen voor klimmers."
+        "permanent": "Permanent"
     },
     "ratings": {
         "ratings": "Beoordelingen",
@@ -429,7 +428,6 @@
         "storageWarning": "De scanvoortgang kon niet op dit apparaat worden opgeslagen. Als je deze pagina verlaat, kan je voortgang verloren gaan.",
         "showInstructions": "Uitleg tonen",
         "instructionsTitle": "Uitleg inventarisatie",
-        "instructionsIntro": "Volg deze stappen om alle QR-codes van routes te scannen.",
         "instructionsStep1": "Sta cameratoegang toe en richt je apparaat op de QR-code van een route.",
         "instructionsStep2": "Controleer de gemarkeerde routegegevens in de informatiebalk.",
         "instructionsStep3": "Tik als je klaar bent op ‘Inventarisatie afronden’ om de niet gevonden routes te archiveren.",
@@ -451,7 +449,6 @@
         "undone": "{name} uit deze inventarisatie verwijderd.",
         "addManually": "Handmatig toevoegen",
         "addManuallyTitle": "Route markeren als gevonden",
-        "addManuallyHint": "Voor QR-labels die beschadigd of onbereikbaar zijn.",
         "searchRoutes": "Routes zoeken",
         "allFound": "Alle routes op deze locatie zijn gevonden.",
         "unlocatedNote": "{count} actieve route heeft geen locatie en valt buiten deze inventarisatie. | {count} actieve routes hebben geen locatie en vallen buiten deze inventarisatie.",
@@ -557,7 +554,7 @@
                 "beta_approved": "Je beta-video is goedgekeurd",
                 "beta_rejected": "Je beta-video is afgewezen: {reason}",
                 "wall_reset_planned": "{wall}: {count} routes worden op {date} weggehaald",
-                "platform_issue": "{level}: {summary} ({count}×)",
+                "platform_issue": "Serverprobleem, {count}×: {summary}",
                 "account_export_ready": "Je gegevensexport staat klaar om te downloaden",
                 "account_export_failed": "Je gegevensexport is te groot om te downloaden"
             }
@@ -1016,7 +1013,6 @@
         "legalAddPerson": "Persoon toevoegen",
         "legalRemovePerson": "Persoon verwijderen",
         "locations": "Locaties",
-        "locationsIntro": "Hallen of zones waar routes worden gebouwd. Routes, filters en de inventarisatie gebruiken deze lijst.",
         "locationName": "Naam",
         "locationNew": "Nieuwe locatie",
         "locationAdd": "Toevoegen",
@@ -1035,7 +1031,6 @@
         "sections": "Onderdelen van de instellingen",
         "branding": "Huisstijl",
         "boulderBands": "Boulderkleuren",
-        "boulderBandsHint": "Verschijnt als kleurbalk naast bouldergraden en op geprinte bordjes. Sleep de grepen om te bepalen waar een kleur eindigt; kies een kleur om die te hernoemen, van kleur te veranderen, te splitsen of te verwijderen.",
         "bandColor": "Kleur",
         "bandName": "Naam",
         "removeBand": "Kleur verwijderen",
@@ -1106,15 +1101,12 @@
     },
     "errors": {
         "notFound": {
-            "title": "Pagina niet gevonden",
-            "subtitle": "De gevraagde pagina kon niet worden gevonden.",
-            "accent": "Van de route af"
+            "title": "Pagina niet gevonden"
         },
         "offline": {
             "title": "Je bent offline",
             "subtitle": "Controleer je verbinding. De pagina laadt opnieuw zodra je weer online bent."
         },
-        "eyebrow": "Fout {code}",
         "goBack": "Terug",
         "retry": "Opnieuw proberen",
         "server": {
@@ -1148,7 +1140,6 @@
     },
     "importRoutes": {
         "title": "Import bevestigen",
-        "intro": "De volgende routes en beoordelingen worden geïmporteerd. Controleer de gegevens voordat je bevestigt.",
         "confirm": "Bevestigen en importeren",
         "ratingsCount": "Beoordelingen",
         "ratingsFor": "Beoordelingen voor {name}",
@@ -1218,7 +1209,6 @@
         "description": "Beschrijving",
         "resolutionNote": "Afhandelingsnotitie",
         "photo": "Foto",
-        "photoHint": "Optioneel — helpt om de juiste plek te vinden.",
         "photoAdd": "Foto toevoegen",
         "photoTooLarge": "De foto moet kleiner zijn dan 5 MB.",
         "saved": "Taak opgeslagen.",
@@ -1271,7 +1261,6 @@
         "defect": {
             "reportAction": "Probleem melden",
             "dialogTitle": "Probleem melden",
-            "dialogIntro": "Klopt er iets niet met deze route? Laat het de routebouwers weten, dan kunnen ze het oplossen.",
             "alreadyReported": "Al gemeld",
             "whatsWrong": "Wat is er mis?",
             "details": "Details",
@@ -1312,8 +1301,7 @@
         "resolutionPlaceholder": "Wat is er gedaan?",
         "assignToMe": "Aan mij toewijzen",
         "unassigned": "Niet toegewezen",
-        "forThisRoute": "Voor deze route",
-        "newSubtitle": "Werk voor het routebouwteam bijhouden"
+        "forThisRoute": "Voor deze route"
     },
     "audit": {
         "title": "Activiteitenlogboek",
@@ -1479,7 +1467,6 @@
         "attemptsInvalid": "Voer een geheel getal van 1 tot 999 in.",
         "date": "Datum",
         "note": "Privénotitie",
-        "noteHint": "Alleen jij ziet deze notitie.",
         "saved": "Beklimming opgeslagen.",
         "saveError": "De beklimming kon niet worden opgeslagen.",
         "deleted": "Beklimming verwijderd.",
@@ -1569,7 +1556,6 @@
         "unsent": "Nog open",
         "boulders": "Boulders",
         "routes": "Routes",
-        "wallHint": "Waar de route op de plattegrond staat. Verfijn dit onder ‘Routes plaatsen’.",
         "resizeList": "Lijstgrootte aanpassen",
         "hideList": "Lijst verbergen",
         "showList": "Lijst tonen",
@@ -1730,7 +1716,6 @@
         "guestTitle": "Log in om je beklimmingen te loggen",
         "guestIntro": "Houd je tops bij, zie wat je nog moet klimmen en beoordeel routes.",
         "register": "Account aanmaken",
-        "profileHint": "Naam, avatar, taal, wachtwoord",
         "staff": "Halteam",
         "info": "Info",
         "version": "Versie & release notes",
@@ -3465,5 +3450,11 @@
             "title": "Wijzigingen verwerpen?",
             "message": "Je niet-opgeslagen wijzigingen gaan verloren."
         }
+    },
+    "gymSetup": {
+        "title": "Je hal instellen",
+        "map": "Plattegrond tekenen",
+        "info": "Adres en openingstijden invullen",
+        "done": "Klaar"
     }
 }

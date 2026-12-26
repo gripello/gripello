@@ -66,7 +66,53 @@
         />
         <ImportRoute ref="importRouteRef" @closed="reloadRoutes()" />
 
+        <LayoutEmptyState
+            v-if="gymHasNoRoutes"
+            icon="i-lucide-route"
+            :title="$t('routes.empty')"
+            data-testid="routes-empty"
+        >
+            <template #actions>
+                <UButton
+                    v-if="needsLocation"
+                    icon="i-lucide-plus"
+                    :to="gymPath('/admin/settings?section=locations')"
+                    data-testid="routes-empty-location"
+                >
+                    {{ $t('mapEditor.addLocation') }}
+                </UButton>
+                <template v-else>
+                    <UButton
+                        icon="i-lucide-route"
+                        data-testid="routes-empty-create"
+                        @click="routeFormRef?.open()"
+                    >
+                        {{ $t('climbing.create') }}
+                    </UButton>
+                    <UButton
+                        color="neutral"
+                        variant="outline"
+                        icon="i-lucide-file-input"
+                        data-testid="routes-empty-import"
+                        @click="importRouteRef?.open()"
+                    >
+                        {{ $t('actions.import') }}
+                    </UButton>
+                </template>
+                <UButton
+                    color="neutral"
+                    variant="ghost"
+                    icon="i-lucide-archive"
+                    data-testid="routes-empty-archived"
+                    @click="displayArchived = true"
+                >
+                    {{ $t('filter.archived') }}
+                </UButton>
+            </template>
+        </LayoutEmptyState>
+
         <FilterBar
+            v-if="!gymHasNoRoutes"
             v-model="searchRouteName"
             :search-label="$t('climbing.searchRouteName')"
             :search-placeholder="$t('climbing.searchRouteHint')"
@@ -119,7 +165,7 @@
             </template>
         </FilterBar>
 
-        <div class="route-manager__actions">
+        <div v-if="!gymHasNoRoutes" class="route-manager__actions">
             <UButton
                 color="neutral"
                 variant="outline"
@@ -165,7 +211,11 @@
 
         <LayoutLoadError v-if="loadFailed" class="mt-4" @retry="retryLoad" />
 
-        <div v-else-if="!isMobile" class="mt-4" data-testid="routes-table">
+        <div
+            v-else-if="!gymHasNoRoutes && !isMobile"
+            class="mt-4"
+            data-testid="routes-table"
+        >
             <UTable
                 :data="routes"
                 :columns="tableColumns"
@@ -295,7 +345,7 @@
             </div>
         </div>
 
-        <div v-else class="route-manager__mobile-section">
+        <div v-else-if="!gymHasNoRoutes" class="route-manager__mobile-section">
             <LayoutLoadingState
                 v-if="loading && routes.length === 0"
                 class="mt-4"
@@ -452,6 +502,7 @@ import type { TableColumn } from '@nuxt/ui'
 import type { RouteListItem } from '~/types/models'
 
 const gymPath = useGymPath()
+const { can } = usePermissions()
 
 definePageMeta({
     middleware: ['auth'],
@@ -490,6 +541,23 @@ const showArchiveConfirmation = ref(false)
 
 const routes = ref<RouteListItem[]>([])
 const totalItems = ref(0)
+const unfilteredListEmpty = ref(false)
+const gymHasNoRoutes = computed(
+    () => unfilteredListEmpty.value && !routes.value.length,
+)
+
+function noteEmptyGym() {
+    unfilteredListEmpty.value =
+        !totalItems.value && !activeFilterCount.value && !searchRouteName.value
+}
+
+const { data: locations, status: locationsStatus } = useLocations()
+const needsLocation = computed(
+    () =>
+        locationsStatus.value === 'success' &&
+        !locations.value.length &&
+        can('manage_settings'),
+)
 const loading = ref(false)
 const listFailed = ref(false)
 
@@ -658,6 +726,7 @@ const loadRoutes = async (
 
         routes.value = list.items.map(toRouteRow)
         totalItems.value = list.total ?? 0
+        noteEmptyGym()
         listFailed.value = false
     } catch (error) {
         if (!isLatest() || isAbortError(error)) return
@@ -844,6 +913,7 @@ async function retryLoad() {
 if (initial.value) {
     routes.value = initial.value.routes
     totalItems.value = initial.value.totalItems
+    noteEmptyGym()
 }
 
 useRealtime(

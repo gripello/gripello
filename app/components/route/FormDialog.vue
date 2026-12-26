@@ -110,7 +110,6 @@
             <UFormField
                 v-if="wallItems.length"
                 :label="$t('map.wall')"
-                :help="$t('map.wallHint')"
                 name="wall"
             >
                 <USelectMenu
@@ -156,13 +155,8 @@
                             :name="flag.icon"
                             class="size-5 shrink-0 text-muted"
                         />
-                        <span class="min-w-0 grow">
-                            <span class="block text-sm font-medium">
-                                {{ $t(`climbing.${flag.key}`) }}
-                            </span>
-                            <span class="block text-xs text-muted">
-                                {{ $t(`climbing.${flag.key}Help`) }}
-                            </span>
+                        <span class="min-w-0 grow text-sm font-medium">
+                            {{ $t(`climbing.${flag.key}`) }}
                         </span>
                         <USwitch
                             v-model="form[flag.key]"

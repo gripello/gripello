@@ -80,8 +80,8 @@
         "eyebrowInvalidLink": "ENLACE NO VÁLIDO",
         "brandHeadline": {
             "login": {
-                "l1": "Gestiona tus",
-                "l2": "rutas",
+                "l1": "Tu",
+                "l2": "libreta",
                 "accent": "de escalada."
             },
             "reset": {
@@ -125,7 +125,6 @@
         "showPassword": "Mostrar contraseña",
         "hidePassword": "Ocultar contraseña",
         "myGyms": "Mis rocódromos",
-        "noGyms": "No formas parte del equipo de ningún rocódromo.",
         "leave": "Salir",
         "leaveGym": "Salir de {gym}",
         "leaveGymConfirm": "Pierdes tu rol y tu acceso de equipo en este rocódromo. Tu libreta se conserva.",
@@ -246,7 +245,9 @@
         "removed": "Esta vía se ha eliminado.",
         "sends": "Encadenes",
         "outShort": "Se retira",
-        "screwedShort": "Montada"
+        "screwedShort": "Montada",
+        "empty": "Aún no hay vías",
+        "plannedRemovals": "Retiradas previstas"
     },
     "dashboard": {
         "online": "{0} en línea"
@@ -354,9 +355,7 @@
         "archived": "Archivada",
         "comment": "Comentario",
         "creators": "Equipadores",
-        "permanent": "Permanente",
-        "permanentHelp": "Estructuras fijas como aristas o fisuras que nunca se cambian. Excluidas de las estadísticas de antigüedad.",
-        "archivedHelp": "Retirada del muro. Oculta para los escaladores."
+        "permanent": "Permanente"
     },
     "ratings": {
         "ratings": "Valoraciones",
@@ -429,7 +428,6 @@
         "storageWarning": "No se pudo guardar el progreso del escaneo en este dispositivo. Si sales de esta página, puedes perderlo.",
         "showInstructions": "Ver instrucciones",
         "instructionsTitle": "Instrucciones del inventario",
-        "instructionsIntro": "Sigue estos pasos para escanear el código QR de cada vía.",
         "instructionsStep1": "Permite el acceso a la cámara y apunta tu dispositivo al código QR de una vía.",
         "instructionsStep2": "Comprueba los datos de la vía resaltados en la barra de información.",
         "instructionsStep3": "Cuando termines, toca «Terminar inventario» para archivar las vías que no se encontraron.",
@@ -451,7 +449,6 @@
         "undone": "{name} quitada de este inventario.",
         "addManually": "Añadir manualmente",
         "addManuallyTitle": "Marcar una vía como encontrada",
-        "addManuallyHint": "Para etiquetas QR dañadas o fuera de alcance.",
         "searchRoutes": "Buscar vías",
         "allFound": "Se han encontrado todas las vías de esta ubicación.",
         "unlocatedNote": "{count} vía activa no tiene ubicación y no forma parte de este inventario. | {count} vías activas no tienen ubicación y no forman parte de este inventario.",
@@ -557,7 +554,7 @@
                 "beta_approved": "Tu vídeo beta ha sido aprobado",
                 "beta_rejected": "Tu vídeo beta ha sido rechazado: {reason}",
                 "wall_reset_planned": "{wall}: {count} vías se retiran el {date}",
-                "platform_issue": "{level}: {summary} ({count}×)",
+                "platform_issue": "Problema del servidor, {count}×: {summary}",
                 "account_export_ready": "Tu exportación de datos está lista para descargar",
                 "account_export_failed": "Tu exportación de datos es demasiado grande para descargarla"
             }
@@ -1016,7 +1013,6 @@
         "legalAddPerson": "Añadir persona",
         "legalRemovePerson": "Quitar persona",
         "locations": "Ubicaciones",
-        "locationsIntro": "Rocódromos o zonas donde se equipan vías. Las vías, los filtros y el inventario usan esta lista.",
         "locationName": "Nombre",
         "locationNew": "Nueva ubicación",
         "locationAdd": "Añadir",
@@ -1035,7 +1031,6 @@
         "sections": "Secciones de ajustes",
         "branding": "Imagen de marca",
         "boulderBands": "Colores de bloque",
-        "boulderBandsHint": "Se muestra como barra de color junto a los grados de bloque y en las etiquetas impresas. Arrastra los tiradores para mover dónde termina un color; selecciona un color para renombrarlo, cambiarlo, dividirlo o quitarlo.",
         "bandColor": "Color",
         "bandName": "Nombre",
         "removeBand": "Quitar color",
@@ -1106,15 +1101,12 @@
     },
     "errors": {
         "notFound": {
-            "title": "Página no encontrada",
-            "subtitle": "No se encontró la página solicitada.",
-            "accent": "Fuera de vía"
+            "title": "Página no encontrada"
         },
         "offline": {
             "title": "Estás sin conexión",
             "subtitle": "Comprueba tu conexión. La página se recargará cuando vuelvas a estar en línea."
         },
-        "eyebrow": "Error {code}",
         "goBack": "Volver",
         "retry": "Reintentar",
         "server": {
@@ -1148,7 +1140,6 @@
     },
     "importRoutes": {
         "title": "Confirmar importación",
-        "intro": "Se importarán las siguientes vías y valoraciones. Revisa los datos antes de confirmar.",
         "confirm": "Confirmar e importar",
         "ratingsCount": "Valoraciones",
         "ratingsFor": "Valoraciones de {name}",
@@ -1218,7 +1209,6 @@
         "description": "Descripción",
         "resolutionNote": "Nota de resolución",
         "photo": "Foto",
-        "photoHint": "Opcional — ayuda a encontrar el sitio exacto.",
         "photoAdd": "Añadir una foto",
         "photoTooLarge": "La foto debe pesar menos de 5 MB.",
         "saved": "Tarea guardada.",
@@ -1271,7 +1261,6 @@
         "defect": {
             "reportAction": "Avisar de un problema",
             "dialogTitle": "Avisar de un problema",
-            "dialogIntro": "¿Algo va mal con esta vía? Avisa a los equipadores para que puedan arreglarlo.",
             "alreadyReported": "Ya avisado",
             "whatsWrong": "¿Qué pasa?",
             "details": "Detalles",
@@ -1312,8 +1301,7 @@
         "resolutionPlaceholder": "¿Qué se ha hecho?",
         "assignToMe": "Asignármela",
         "unassigned": "Sin asignar",
-        "forThisRoute": "Para esta vía",
-        "newSubtitle": "Organiza el trabajo del equipo de equipadores"
+        "forThisRoute": "Para esta vía"
     },
     "audit": {
         "title": "Registro de actividad",
@@ -1479,7 +1467,6 @@
         "attemptsInvalid": "Introduce un número entero del 1 al 999.",
         "date": "Fecha",
         "note": "Nota privada",
-        "noteHint": "Solo tú ves esta nota.",
         "saved": "Ascensión guardada.",
         "saveError": "No se pudo guardar la ascensión.",
         "deleted": "Ascensión eliminada.",
@@ -1569,7 +1556,6 @@
         "unsent": "Sin encadenar",
         "boulders": "Bloques",
         "routes": "Vías",
-        "wallHint": "Dónde está la vía en el plano del rocódromo. Ajústalo en «Colocar vías».",
         "resizeList": "Cambiar tamaño de la lista",
         "hideList": "Ocultar lista",
         "showList": "Mostrar lista",
@@ -1730,7 +1716,6 @@
         "guestTitle": "Inicia sesión para registrar tus ascensiones",
         "guestIntro": "Sigue tus encadenamientos, mira lo que te queda por escalar y valora vías.",
         "register": "Crear cuenta",
-        "profileHint": "Nombre, avatar, idioma, contraseña",
         "staff": "Equipo del rocódromo",
         "info": "Info",
         "version": "Versión y novedades",
@@ -3465,5 +3450,11 @@
             "title": "¿Descartar los cambios?",
             "message": "Se perderán los cambios no guardados."
         }
+    },
+    "gymSetup": {
+        "title": "Configura tu rocódromo",
+        "map": "Dibujar el plano",
+        "info": "Añadir dirección y horarios",
+        "done": "Hecho"
     }
 }

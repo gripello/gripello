@@ -66,6 +66,10 @@ test('an onboarding link sets up a trial gym whose owner joins as admin', async 
         expect(gym?.trial_ends_at).toBeTruthy()
         await expect(owner.getByTestId('nav-gym-trial')).toContainText('30')
         await expect(owner.getByTestId('nav-staff-tools')).toBeVisible()
+        await expect(owner.getByTestId('gym-setup-progress')).toHaveText('0/5')
+        await owner.getByTestId('gym-setup-routes').click()
+        await owner.waitForURL(`**/${slug}/manage/routes`)
+        await expect(owner.getByTestId('routes-empty-location')).toBeVisible()
 
         await gotoSettled(owner, path)
         await expect(owner.getByTestId('gym-onboarding-invalid')).toBeVisible()

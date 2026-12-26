@@ -38,9 +38,6 @@
                             data-testid="me-name"
                             >{{ userName }}</span
                         >
-                        <span class="native-row__subtitle">{{
-                            $t('me.profileHint')
-                        }}</span>
                     </span>
                     <UIcon
                         name="i-lucide-chevron-right"
@@ -128,16 +125,9 @@
         </template>
 
         <template v-if="user">
-            <section data-testid="me-gyms">
+            <section v-if="memberships.length" data-testid="me-gyms">
                 <p class="native-heading">{{ $t('account.myGyms') }}</p>
                 <div class="native-group">
-                    <p
-                        v-if="!memberships.length"
-                        class="native-row text-muted"
-                        data-testid="me-gyms-empty"
-                    >
-                        {{ $t('account.noGyms') }}
-                    </p>
                     <div
                         v-for="membership in memberships"
                         :key="membership.id"

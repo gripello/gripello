@@ -3,6 +3,13 @@ import type { SearchGroup, SearchResult } from '~/composables/useGlobalSearch'
 
 export type PaletteItem = CommandPaletteItem & { color?: string | null }
 
+export interface PalettePage {
+    to: string
+    icon: string
+    label: string
+    group?: string
+}
+
 export function paletteGroups(
     pages: SearchResult[],
     remote: SearchGroup[],

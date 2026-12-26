@@ -6,7 +6,17 @@
                 v-if="!judgeable?.length"
                 icon="i-lucide-trophy"
                 :title="t('competitions.judge.noCompetitions')"
-            />
+            >
+                <template v-if="can('manage_competitions')" #actions>
+                    <UButton
+                        icon="i-lucide-trophy"
+                        :to="gymPath('/manage/competitions')"
+                        data-testid="judge-empty-competitions"
+                    >
+                        {{ t('competitions.pageTitle') }}
+                    </UButton>
+                </template>
+            </LayoutEmptyState>
             <CompetitionCard
                 v-for="item in judgeable"
                 :key="item.id"
@@ -19,6 +29,7 @@
 
 <script setup lang="ts">
 const gymPath = useGymPath()
+const { can } = usePermissions()
 
 definePageMeta({
     middleware: ['auth'],

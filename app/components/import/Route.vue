@@ -27,10 +27,6 @@
             @submit="confirmImport"
             @cancel="cancelImport"
         >
-            <p class="mb-4 text-sm text-muted">
-                {{ $t('importRoutes.intro') }}
-            </p>
-
             <SegmentedControl
                 v-model="mode"
                 :items="modeItems"

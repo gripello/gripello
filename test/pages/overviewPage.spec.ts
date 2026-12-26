@@ -14,12 +14,14 @@ describe('gym overview page', () => {
         expect(source).toMatch(
             /<div class="flex gap-2 max-lg:hidden">[\s\S]+?data-testid="overview-all-routes"[\s\S]+?data-testid="overview-open-map"/,
         )
-        expect(source).toMatch(/<AuthGuestCta\s+v-else\s+class="max-lg:hidden"/)
+        expect(source).toMatch(
+            /<AuthGuestCta\s+v-else-if="!isLoggedIn"\s+class="max-lg:hidden"/,
+        )
     })
 
     it('puts progress and leaderboard first on phones', () => {
-        expect(source).toContain(
-            '<aside class="flex flex-col gap-6 max-lg:order-first">',
+        expect(source).toMatch(
+            /<aside\s+class="flex flex-col gap-6 empty:hidden max-lg:order-first"/,
         )
     })
 

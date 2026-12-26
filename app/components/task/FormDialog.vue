@@ -6,7 +6,7 @@
         scrollable
         sheet-on-mobile
         data-testid="task-form-dialog"
-        :submit-label="$t('actions.save')"
+        :submit-label="$t(task ? 'actions.save' : 'actions.create')"
         submit-icon="i-lucide-check"
         :submit-loading="pending"
         submit-test-id="task-form-save"
@@ -259,7 +259,6 @@
                     v-model="photo"
                     accept="image/jpeg,image/png,image/webp"
                     :label="$t('tasks.photoAdd')"
-                    :description="$t('tasks.photoHint')"
                     icon="i-lucide-camera"
                     class="min-h-28 w-full"
                     data-testid="task-form-photo"
@@ -457,7 +456,7 @@ const headerSubtitle = computed(() =>
           ]
               .filter(Boolean)
               .join(' · ')
-        : t('tasks.newSubtitle'),
+        : '',
 )
 
 const { token: fileToken, renew: renewFileToken } = useFileToken(() =>

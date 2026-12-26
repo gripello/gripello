@@ -66,7 +66,6 @@
             <UFormField
                 name="note"
                 :label="$t('ticks.note')"
-                :help="$t('ticks.noteHint')"
                 :hint="`${form.note.length}/500`"
             >
                 <UTextarea

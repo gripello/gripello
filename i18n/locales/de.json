@@ -80,9 +80,9 @@
         "eyebrowInvalidLink": "UNGÜLTIGER LINK",
         "brandHeadline": {
             "login": {
-                "l1": "Verwalte deine",
+                "l1": "Dein",
                 "l2": "Kletter-",
-                "accent": "routen."
+                "accent": "logbuch."
             },
             "reset": {
                 "l1": "Setze dein",
@@ -125,7 +125,6 @@
         "showPassword": "Passwort anzeigen",
         "hidePassword": "Passwort verbergen",
         "myGyms": "Meine Hallen",
-        "noGyms": "Du gehörst zu keinem Hallenteam.",
         "leave": "Verlassen",
         "leaveGym": "{gym} verlassen",
         "leaveGymConfirm": "Du verlierst deine Rolle und den Teamzugang in dieser Halle. Dein Logbuch bleibt erhalten.",
@@ -246,7 +245,9 @@
         "removed": "Diese Route wurde entfernt.",
         "sends": "Begehungen",
         "outShort": "Raus",
-        "screwedShort": "Geschraubt"
+        "screwedShort": "Geschraubt",
+        "empty": "Noch keine Routen",
+        "plannedRemovals": "Geplante Abbauten"
     },
     "dashboard": {
         "online": "{0} online"
@@ -354,9 +355,7 @@
         "archived": "Archiviert",
         "comment": "Kommentar",
         "creators": "Schrauber",
-        "permanent": "Dauerhaft",
-        "permanentHelp": "Feste Strukturen wie Kanten oder Risse, die nie umgeschraubt werden. Zählen nicht in Alters-Statistiken.",
-        "archivedHelp": "Abgeschraubt. Für Kletternde ausgeblendet."
+        "permanent": "Dauerhaft"
     },
     "ratings": {
         "ratings": "Bewertungen",
@@ -429,7 +428,6 @@
         "storageWarning": "Der Scan-Fortschritt konnte auf diesem Gerät nicht gespeichert werden. Wenn du die Seite verlässt, kann er verloren gehen.",
         "showInstructions": "Anleitung anzeigen",
         "instructionsTitle": "Inventur-Anleitung",
-        "instructionsIntro": "Folge diesen Schritten, um alle Routen-QR-Codes zu scannen.",
         "instructionsStep1": "Erlaube den Kamerazugriff und richte dein Gerät auf einen Routen-QR-Code.",
         "instructionsStep2": "Prüfe die angezeigten Routeninformationen in der Informationsleiste.",
         "instructionsStep3": "Tippe zum Schluss auf „Inventur abschließen“, um nicht gefundene Routen zu archivieren.",
@@ -451,7 +449,6 @@
         "undone": "{name} aus dieser Inventur entfernt.",
         "addManually": "Manuell hinzufügen",
         "addManuallyTitle": "Route als gefunden markieren",
-        "addManuallyHint": "Für beschädigte oder unerreichbare QR-Etiketten.",
         "searchRoutes": "Routen suchen",
         "allFound": "Alle Routen an diesem Standort wurden gefunden.",
         "unlocatedNote": "{count} aktive Route hat keinen Standort und gehört nicht zu dieser Inventur. | {count} aktive Routen haben keinen Standort und gehören nicht zu dieser Inventur.",
@@ -557,7 +554,7 @@
                 "beta_approved": "Dein Beta-Video wurde freigegeben",
                 "beta_rejected": "Dein Beta-Video wurde abgelehnt: {reason}",
                 "wall_reset_planned": "{wall}: {count} Routen werden am {date} abgeschraubt",
-                "platform_issue": "{level}: {summary} ({count}×)",
+                "platform_issue": "Serverproblem, {count}×: {summary}",
                 "account_export_ready": "Dein Datenexport steht zum Download bereit",
                 "account_export_failed": "Dein Datenexport ist zu groß zum Herunterladen"
             }
@@ -1016,7 +1013,6 @@
         "legalAddPerson": "Person hinzufügen",
         "legalRemovePerson": "Person entfernen",
         "locations": "Standorte",
-        "locationsIntro": "Hallen oder Bereiche, in denen Routen geschraubt werden. Routen, Filter und die Inventur nutzen diese Liste.",
         "locationName": "Name",
         "locationNew": "Neuer Standort",
         "locationAdd": "Hinzufügen",
@@ -1035,7 +1031,6 @@
         "sections": "Einstellungsbereiche",
         "branding": "Branding",
         "boulderBands": "Boulderfarben",
-        "boulderBandsHint": "Erscheint als Farbbalken neben Bouldergraden und auf gedruckten Schildern. Ziehe die Griffe, um festzulegen, wo eine Farbe endet; wähle eine Farbe, um sie umzubenennen, umzufärben, zu teilen oder zu entfernen.",
         "bandColor": "Farbe",
         "bandName": "Name",
         "removeBand": "Farbe entfernen",
@@ -1106,15 +1101,12 @@
     },
     "errors": {
         "notFound": {
-            "title": "Seite nicht gefunden",
-            "subtitle": "Die angeforderte Seite konnte nicht gefunden werden.",
-            "accent": "Vom Weg abgekommen"
+            "title": "Seite nicht gefunden"
         },
         "offline": {
             "title": "Du bist offline",
             "subtitle": "Prüfe deine Verbindung. Die Seite lädt neu, sobald du wieder online bist."
         },
-        "eyebrow": "Fehler {code}",
         "goBack": "Zurück",
         "retry": "Erneut versuchen",
         "server": {
@@ -1148,7 +1140,6 @@
     },
     "importRoutes": {
         "title": "Import bestätigen",
-        "intro": "Die folgenden Routen und Bewertungen werden importiert. Bitte prüfe die Daten vor dem Bestätigen.",
         "confirm": "Bestätigen & importieren",
         "ratingsCount": "Bewertungen",
         "ratingsFor": "Bewertungen für {name}",
@@ -1218,7 +1209,6 @@
         "description": "Beschreibung",
         "resolutionNote": "Erledigungsnotiz",
         "photo": "Foto",
-        "photoHint": "Optional — hilft, die Stelle zu finden.",
         "photoAdd": "Foto hinzufügen",
         "photoTooLarge": "Das Foto muss kleiner als 5 MB sein.",
         "saved": "Aufgabe gespeichert.",
@@ -1271,7 +1261,6 @@
         "defect": {
             "reportAction": "Problem melden",
             "dialogTitle": "Problem melden",
-            "dialogIntro": "Stimmt etwas mit dieser Route nicht? Sag dem Schrauberteam Bescheid, damit es behoben wird.",
             "alreadyReported": "Bereits gemeldet",
             "whatsWrong": "Was stimmt nicht?",
             "details": "Details",
@@ -1312,8 +1301,7 @@
         "resolutionPlaceholder": "Was wurde gemacht?",
         "assignToMe": "Mir zuweisen",
         "unassigned": "Nicht zugewiesen",
-        "forThisRoute": "Für diese Route",
-        "newSubtitle": "Arbeit für das Schrauberteam festhalten"
+        "forThisRoute": "Für diese Route"
     },
     "audit": {
         "title": "Aktivitätsprotokoll",
@@ -1479,7 +1467,6 @@
         "attemptsInvalid": "Gib eine ganze Zahl von 1 bis 999 ein.",
         "date": "Datum",
         "note": "Private Notiz",
-        "noteHint": "Nur du siehst diese Notiz.",
         "saved": "Begehung gespeichert.",
         "saveError": "Die Begehung konnte nicht gespeichert werden.",
         "deleted": "Begehung gelöscht.",
@@ -1569,7 +1556,6 @@
         "unsent": "Offen",
         "boulders": "Boulder",
         "routes": "Routen",
-        "wallHint": "Wo die Route auf dem Hallenplan liegt. Feinjustieren unter „Routen platzieren“.",
         "resizeList": "Listengröße ändern",
         "hideList": "Liste ausblenden",
         "showList": "Liste einblenden",
@@ -1730,7 +1716,6 @@
         "guestTitle": "Melde dich an, um deine Begehungen einzutragen",
         "guestIntro": "Verfolge deine Durchstiege, sieh was noch fehlt und bewerte Routen.",
         "register": "Konto erstellen",
-        "profileHint": "Name, Bild, Sprache, Passwort",
         "staff": "Hallenteam",
         "info": "Info",
         "version": "Version & Neuerungen",
@@ -3465,5 +3450,11 @@
             "title": "Änderungen verwerfen?",
             "message": "Deine ungespeicherten Änderungen gehen verloren."
         }
+    },
+    "gymSetup": {
+        "title": "Halle einrichten",
+        "map": "Hallenplan zeichnen",
+        "info": "Adresse und Öffnungszeiten eintragen",
+        "done": "Erledigt"
     }
 }
